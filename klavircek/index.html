@@ -201,7 +201,7 @@ function paintMic(){$('#pmic').classList.toggle('off',!micOn);$('#micbtn').textC
 
 /* ---------- home ---------- */
 function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
- $('#senl').textContent=t('sens');$('#foot').textContent=t('foot');if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
+ $('#senl').textContent=t('sens');$('#foot').textContent=t('foot')+' · v4';if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
  $('#list').innerHTML=LES.map((l,i)=>{const s=stars[i]||0,first=midi(l.ph[0][0].split(' ')[0]);
   return `<button class="les${l.xm?' xm':''}" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)open(+b.dataset.i)});
