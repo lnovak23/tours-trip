@@ -57,6 +57,9 @@ h2{font-size:24px;margin:0}
 .ov .st{font-size:56px;color:#f2b600;letter-spacing:6px}
 .ov p{font-size:20px}
 .note{font-size:14px;color:var(--mut);margin-top:26px}
+.shift{display:block;font-weight:700;color:var(--acc);margin-bottom:4px}
+body.xmas .shift{color:#ffd23f}
+.fn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700}
 /* Christmas theme for the Silent Night lessons */
 body.xmas{--bg:#0e1a3c;--card:#1c2a58;--ink:#f6f3ff;--mut:#b8c1e8;--line:#e8ecff;--acc:#d7263d;background:radial-gradient(ellipse at 50% 0,#22377a 0,#0e1a3c 60%) fixed}
 #snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none;z-index:0}
@@ -126,26 +129,26 @@ const T={
   foot:'Imena not: C D E F G A H. Barve not lahko ponoviš z nalepkami na pravi klaviaturi.',
   listen:'▶ Poslušaj',again:'↺ Od začetka',play:'Zaigraj',finger:'prst',wrong:'To je bil {x}. Poišči {y}.',
   good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',miss:'Napačnih not: {n}',next:'Naprej',more:'Še enkrat',part:'Del {a} od {b}',
-  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',xmas:'🎄 Vesel božič! 🎄'},
+  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',shift:'✋ Premakni roko: palec na {x}',xmas:'🎄 Vesel božič! 🎄'},
  en:{sub:'Play on the real keyboard. The tablet listens and shows the next key.',mic:'Turn on microphone',micon:'Microphone is listening',sens:'Sensitivity',
   mtx:'Play any key: its name should appear here. If not, raise sensitivity or the keyboard volume.',
   blocked:'The microphone is not allowed. In Safari tap aA in the address bar, choose Website Settings, allow the microphone and reload.',
   foot:'Note names: C D E F G A B. You can copy the note colours onto the real keyboard with stickers.',
   listen:'▶ Listen',again:'↺ Restart',play:'Play',finger:'finger',wrong:'That was {x}. Find {y}.',
   good:['Great!','Super!','Well done!','Yes!'],done:'Song finished!',miss:'Wrong notes: {n}',next:'Next',more:'Again',part:'Part {a} of {b}',
-  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',xmas:'🎄 Merry Christmas! 🎄'}};
-const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright'],
- ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild'],
- ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace']];
+  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',shift:'✋ Move your hand: thumb on {x}',xmas:'🎄 Merry Christmas! 🎄'}};
+const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night','3>E 4 3 1 3 4 3 1'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright','5>G 5 3 4 4 1'],
+ ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child','3>E 3 5 4 3 2 3 2 1'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild','3 3 5 4 3 2 3 2 1'],
+ ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace','3>B 3 5 3 1 2 4'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace','4>G 1 3>C 5 4 2 1']];
 const LES=[
  {sl:'Najdi srednji C',en:'Find middle C',f:1,ph:[['C4 C4 C4 C4','4 4 4 4','']],tsl:'Bela tipka levo od dveh črnih, na sredini. Palec (1).',ten:'White key left of the two black keys, in the middle. Thumb (1).'},
  {sl:'C, D in E',en:'C, D and E',f:1,ph:[['C4 D4 E4 E4 D4 C4 C4 D4 E4 D4 C4','2 2 4 2 2 4 2 2 2 2 4','']],tsl:'Palec na C, kazalec na D, sredinec na E.',ten:'Thumb on C, pointer on D, middle finger on E.'},
  {sl:'Pet prstov',en:'Five fingers',f:1,ph:[['C4 D4 E4 F4 G4 G4 F4 E4 D4 C4','2 2 2 2 4 2 2 2 2 4','']],tsl:'Vsak prst ima svojo tipko: 1 2 3 4 5.',ten:'Every finger has its own key: 1 2 3 4 5.'},
  {sl:'Mary ima ovčko',en:'Mary Had a Little Lamb',f:1,ph:[['E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4','2 2 2 2 2 2 4 2 2 4 2 2 4','Mary had a little lamb'],['E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4','2 2 2 2 2 2 2 2 2 2 2 2 8','Its fleece was white as snow']],tsl:'Prva prava pesmica. Roka ostane na mestu.',ten:'First real song. The hand stays in place.'},
  {sl:'Oda radosti',en:'Ode to Joy',f:1,ph:[['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4',''],['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4','']],tsl:'Beethovnova melodija za pet prstov.',ten:'Beethoven\'s tune for five fingers.'},
- {xm:1,sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Najprej najdi prave tipke, za prste ne skrbi.',ten:'Find the right keys first, don\'t worry about fingers.'},
- {xm:1,sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija se ponovi dvakrat.',ten:'The same tune repeats twice.'},
- {xm:1,sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Konec pesmi gre počasi navzdol do C.',ten:'The ending walks down to C.'},
+ {xm:1,sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Pazi na številko prsta: palec je 1, mezinec 5.',ten:'Watch the finger number: thumb is 1, little finger is 5.'},
+ {xm:1,sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija dvakrat. Roka je razprta: palec na E, kazalec na G.',ten:'The same tune twice. Spread hand: thumb on E, pointer on G.'},
+ {xm:1,sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Dvakrat premakneš roko. Konec gre navzdol do C.',ten:'You move your hand twice. The ending walks down to C.'},
  {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
@@ -208,14 +211,15 @@ function flash(m,cls){const k=document.querySelector(`#kb [data-m="${m}"]`)||[..
 /* ---------- play ---------- */
 let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[];
 function open(i){cur=i;const l=LES[i];notes=[];nph=l.ph.length;
- l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' ');ns.forEach((n,j)=>notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2]}))});
+ l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
+  notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
  idx=0;wrong=0;document.body.classList.toggle('xmas',!!l.xm);if(l.xm)buildTree();$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
  $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();draw();scrollTo(0,0)}
 function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%';
  document.querySelectorAll('#kb .tgt').forEach(k=>k.classList.remove('tgt'));
  if(!n)return;const k=document.querySelector(`#kb [data-m="${n.m}"]`);if(k){k.classList.add('tgt');k.style.setProperty('--c',COL[n.m%12])}
  const big=$('#big');big.textContent=nn(n.m);big.style.background=COL[n.m%12];
- const f=LES[cur].f&&FING[n.m];$('#say').innerHTML=`${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} ${f}`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
+ const f=n.fg||(LES[cur].f&&FING[n.m]);$('#say').innerHTML=`${n.sh?`<span class="shift">${t('shift').replace('{x}',nn(n.sh))}</span>`:''}${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} <span class="fn">${f}</span>`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
  if(LES[cur].xm)lightTree();$('#lyric').textContent=lang==='en'&&n.ly?n.ly:(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
  staff()}
 function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+12);let g='';
@@ -227,7 +231,10 @@ function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+1
   if(n.s<=0)g+=`<line x1="${x-14}" x2="${x+14}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-width="1.4"/>`;
   g+=n.s<6?`<line x1="${x+7}" x2="${x+7}" y1="${cy}" y2="${cy-36}" stroke="${c}" stroke-width="2.4"/>`:`<line x1="${x-7}" x2="${x-7}" y1="${cy}" y2="${cy+36}" stroke="${c}" stroke-width="2.4"/>`;
   g+=`<ellipse cx="${x}" cy="${cy}" rx="8.5" ry="6.2" fill="${c}" transform="rotate(-20 ${x} ${cy})"/>`;
-  g+=`<text x="${x}" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">${nn(n.m)}</text></g>`});
+  g+=`<text x="${x}" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">${nn(n.m)}</text>`;
+  if(n.fg)g+=`<text x="${n.sh?x+7:x}" y="16" text-anchor="middle" font-size="15" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.fg}</text>`;
+  if(n.sh)g+=`<text x="${x-8}" y="15" text-anchor="middle" font-size="12">✋</text>`;
+  g+='</g>'});
  $('#staff').innerHTML=g}
 function onNote(m){if($('#play').style.display!=='block'||idx>=notes.length)return;const n=notes[idx];
  if(m%12===n.m%12){flash(m,'ok');idx++;const b=$('#big');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),150);
@@ -249,7 +256,7 @@ $('#ovnext').onclick=()=>{$('#ov').style.display='none';open(cur+1)};
 const LC=['#ff4d5a','#ffd23f','#4da3ff','#5be37d','#ff8fd0'];
 function buildTree(){let g=`<rect x="66" y="150" width="18" height="20" rx="3" fill="#7a4a24"/>`;
  [[75,18,40,70],[75,48,28,108],[75,82,14,150]].forEach(([x,y1,hw,y2])=>{g+=`<polygon points="${x},${y1} ${x-hw-(y2-y1)*.55},${y2} ${x+hw+(y2-y1)*.55},${y2}" fill="#1f8a4c"/>`});
- const k=notes.length;for(let i=0;i<k;i++){const fy=(i+.7)/(k+.4),y=34+fy*106,half=8+fy*58,fx=((i*0.618)%1)*2-1,x=75+fx*half*.68;
+ const k=notes.length;for(let i=0;i<k;i++){const fy=(i+.7)/(k+.4),y=34+fy*106,half=8+fy*58,fx=((i*0.618)%1)*2-1,x=75+fx*half*.6;
   g+=`<circle class="lt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${k>20?3.6:5}" fill="#3a4466" style="color:${LC[i%LC.length]}"/>`}
  g+=`<polygon class="top" points="75,2 79,12 90,12 81,18 85,29 75,22 65,29 69,18 60,12 71,12" fill="#6b6f86"/>`;
  $('#tree').innerHTML=g}
