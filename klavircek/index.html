@@ -175,23 +175,28 @@ function tone(m,when,dur){const a=AC(),t0=a.currentTime+(when||0),f=440*2**((m-6
 
 /* ---------- microphone + pitch ---------- */
 let an=null,buf=null,micOn=false,hist=[],armed=true,peak=0,minS=1,lastAcc=-1,rms=0;
-const thr=()=>0.04/(sens*1.6);
-function detect(b,sr){const n=b.length;let s=0;for(let i=0;i<n;i++)s+=b[i]*b[i];rms=Math.sqrt(s/n);if(rms<thr())return -1;
- const maxLag=Math.min(n-1,Math.floor(sr/85)),c=new Float32Array(maxLag+1);
- for(let l=0;l<=maxLag;l++){let v=0;for(let j=0;j<n-l;j++)v+=b[j]*b[j+l];c[l]=v}
- let d=0;while(d<maxLag&&c[d]>c[d+1])d++;let mx=-1,p=-1;for(let i=Math.max(d,Math.floor(sr/1300));i<maxLag;i++)if(c[i]>mx){mx=c[i];p=i}
- if(p<1||mx<c[0]*.45)return -1;let T0=p;const x1=c[p-1],x2=c[p],x3=c[p+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;if(a)T0=p-bb/(2*a);return sr/T0}
+const thr=()=>0.012/sens;
+let clar=0;
+function detect(b,sr){const n=b.length;let s2=0,mean=0;for(let i=0;i<n;i++)mean+=b[i];mean/=n;
+ for(let i=0;i<n;i++)s2+=(b[i]-mean)**2;rms=Math.sqrt(s2/n);if(rms<thr())return -1;
+ const W=Math.min(n,2048),maxLag=Math.min(W-1,Math.floor(sr/70)),minLag=Math.floor(sr/1400),nsdf=new Float32Array(maxLag+1);
+ for(let t=0;t<=maxLag;t++){let ac2=0,m=0;for(let j=0;j<W-t;j++){const x=b[j]-mean,y=b[j+t]-mean;ac2+=x*y;m+=x*x+y*y}nsdf[t]=m?2*ac2/m:0}
+ const peaks=[];let t=1;while(t<maxLag&&nsdf[t]>0)t++;
+ for(;t<maxLag;t++){if(nsdf[t]>0){let pk=t;while(t<maxLag&&nsdf[t]>0){if(nsdf[t]>nsdf[pk])pk=t;t++}if(pk>=minLag)peaks.push(pk)}}
+ if(!peaks.length)return -1;let best=0;peaks.forEach(p=>{if(nsdf[p]>best)best=nsdf[p]});
+ const p=peaks.find(q=>nsdf[q]>=best*.88);clar=nsdf[p];if(clar<.55)return -1;
+ const x1=nsdf[p-1],x2=nsdf[p],x3=nsdf[p+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;return sr/(a?p-bb/(2*a):p)}
 async function startMic(){if(micOn)return;AC();
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   try{ac.close()}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();try{await ac.resume()}catch(e){}
-  const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);micOn=true;$('#mictxt').textContent=t('mtx');loop()}
+  const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);micOn=true;$('#mictxt').textContent=t('mtx');loop()}
  catch(e){micOn=false;$('#mictxt').textContent=t('blocked')}
  paintMic()}
 function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
- an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);const lw=Math.min(100,rms/thr()*25)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;
+ an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);const lw=Math.min(100,rms/thr()*20)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;
  if(performance.now()<quietUntil){hist=[];armed=false;peak=0;minS=1;lastAcc=-1;requestAnimationFrame(loop);return}
  const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;hist.push(m);if(hist.length>3)hist.shift();
- const stable=m>0&&hist.length===3&&hist.every(x=>x===m);
+ const stable=m>0&&hist.filter(x=>x>0&&x%12===m%12).length>=2;
  if(!armed){peak=Math.max(peak,rms);minS=Math.min(minS,rms);
   if(m<0&&rms<thr()*1.2)armed=true;else if(minS<peak*.8&&rms>minS*1.6)armed=true;else if(stable&&m!==lastAcc)armed=true}
  if(stable){$('#heard0').textContent=nn(m);$('#heard1').textContent=nn(m)}
@@ -201,7 +206,7 @@ function paintMic(){$('#pmic').classList.toggle('off',!micOn);$('#micbtn').textC
 
 /* ---------- home ---------- */
 function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
- $('#senl').textContent=t('sens');$('#foot').textContent=t('foot')+' · v4';if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
+ $('#senl').textContent=t('sens');$('#foot').textContent=t('foot')+' · v5';if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
  $('#list').innerHTML=LES.map((l,i)=>{const s=stars[i]||0,first=midi(l.ph[0][0].split(' ')[0]);
   return `<button class="les${l.xm?' xm':''}" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)open(+b.dataset.i)});
