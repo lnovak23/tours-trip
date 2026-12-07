@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klavirček">
+<meta name="robots" content="noindex">
+<title>Klavirček</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15152a);--card:light-dark(#fff8df,#232342);--ink:light-dark(#1b1b3a,#f3f1ff);--mut:light-dark(#5b5b78,#b9b7d6);--sun:#ffd23f;--acc:#ff5a5f;--line:light-dark(#1b1b3a,#d9d7f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;border-radius:16px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--card);font-weight:600}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff}
+.hero{background:var(--sun);color:#1b1b3a;padding:clamp(22px,4vw,44px) max(5vw,16px) 26px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(36px,6vw,52px);line-height:1.05;font-weight:700}
+.hero p{margin:6px 0 0;font-size:18px}
+.hero button{background:#fff;color:#1b1b3a}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.mic{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border-radius:22px;padding:16px;margin-bottom:22px}
+.meter{flex:1 1 160px;height:14px;border-radius:9px;background:light-dark(#e9e3c9,#34345a);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#3bb273;transition:width .08s}
+.heard{font-size:28px;font-weight:700;min-width:70px;text-align:center}
+.mic small{flex-basis:100%;color:var(--mut)}
+.mic label{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:15px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.les{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:22px;background:var(--card);font-weight:500}
+.les b{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px}
+.les span{display:block;font-weight:600;font-size:19px}.les em{font-style:normal;color:#e0a800;letter-spacing:2px}
+h2{font-size:24px;margin:0}
+#play{display:none;max-width:1100px;margin:0 auto;padding:12px max(3vw,10px) 24px}
+.bar{display:flex;gap:12px;align-items:center}.bar h2{flex:1}
+.prog{height:10px;border-radius:6px;background:var(--card);margin:12px 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.lyric{min-height:26px;color:var(--mut);text-align:center;margin:0}
+.staff{width:100%;height:clamp(130px,22vw,190px);display:block}
+.mid{display:flex;gap:16px;align-items:center;justify-content:center;margin:8px 0 14px;flex-wrap:wrap}
+.big{width:112px;height:112px;border-radius:28px;display:grid;place-items:center;font-size:58px;font-weight:700;color:#fff;transition:transform .15s}
+.big.pop{transform:scale(1.12)}
+.say{font-size:20px;max-width:340px}.say small{display:block;color:var(--mut);font-size:16px}
+.kb{position:relative;height:clamp(150px,26vw,230px);display:flex;border-radius:0 0 14px 14px;overflow:hidden;touch-action:manipulation}
+.w{flex:1;background:#fff;border:1px solid #c9c9d6;border-top:0;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-weight:700;color:#77779a;font-size:clamp(12px,2vw,18px);position:relative}
+.k{position:absolute;top:0;height:60%;background:#1f1f2e;border-radius:0 0 7px 7px;z-index:2}
+.w.tgt{background:color-mix(in srgb,var(--c) 45%,#fff);color:#1b1b3a;animation:pulse 1.1s infinite}
+.w.ok{background:#8ee6a8!important}.w.bad,.k.bad{background:#ff9a9e!important}.k.ok{background:#2fb36a!important}
+.w.mc::after{content:"";position:absolute;bottom:38px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+@keyframes pulse{50%{filter:brightness(1.08);box-shadow:inset 0 -10px 0 var(--c)}}
+@media(prefers-reduced-motion:reduce){.w.tgt{animation:none}.big{transition:none}}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.ms{font-size:15px;color:var(--mut);align-self:center}
+.ov{position:fixed;inset:0;background:rgba(20,20,40,.55);display:none;place-items:center;z-index:9;padding:16px}
+.ov div{background:var(--bg);border-radius:28px;padding:28px;text-align:center;max-width:380px;width:100%}
+.ov .st{font-size:56px;color:#f2b600;letter-spacing:6px}
+.ov p{font-size:20px}
+.note{font-size:14px;color:var(--mut);margin-top:26px}
+</style>
+</head>
+<body>
+<section id="home">
+  <header class="hero">
+    <div><h1 id="h1">Klavirček</h1><p id="sub"></p></div>
+    <button id="lang">English</button>
+  </header>
+  <div class="wrap">
+    <div class="mic">
+      <button class="pri" id="micbtn"></button>
+      <div class="meter"><i id="lvl"></i></div>
+      <div class="heard" id="heard0">–</div>
+      <label><span id="senl"></span><input type="range" id="sens" min="1" max="10" step="1"></label>
+      <small id="mictxt"></small>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="note" id="foot"></p>
+  </div>
+</section>
+
+<section id="play">
+  <div class="bar"><button id="back" aria-label="back">←</button><h2 id="pt"></h2><button id="pmic">🎤</button></div>
+  <div class="prog"><i id="pg"></i></div>
+  <p class="lyric" id="lyric"></p>
+  <svg class="staff" id="staff" viewBox="0 0 640 160" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="mid"><div class="big" id="big">C</div><div class="say" id="say"></div></div>
+  <div class="kb" id="kb"></div>
+  <div class="ctrl"><button id="listen"></button><button id="again"></button><span class="ms" id="ms"></span></div>
+</section>
+
+<div class="ov" id="ov"><div><div class="st" id="ovst"></div><p id="ovtx"></p><div class="ctrl"><button id="ovagain"></button><button class="pri" id="ovnext"></button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const NM={sl:['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],en:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']};
+const COL={0:'#e63946',2:'#f4842d',4:'#e0ad12',5:'#3bb273',7:'#1fa9b8',9:'#3a6fe0',11:'#8e5bd6'};
+const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const midi=n=>(+n[1]+1)*12+PC[n[0]];
+const stepOf=n=>'CDEFGAB'.indexOf(n[0])+(+n[1]-4)*7;
+const FING={60:1,62:2,64:3,65:4,67:5};
+const T={
+ sl:{sub:'Igraj na pravi klaviaturi. Tablica posluša in pokaže naslednjo tipko.',mic:'Vklopi mikrofon',micon:'Mikrofon posluša',sens:'Občutljivost',
+  mtx:'Zaigraj katerokoli tipko: tu se mora pokazati njeno ime. Če ne, povečaj občutljivost ali glasnost klaviature.',
+  blocked:'Mikrofon ni dovoljen. V Safariju tapni aA v naslovni vrstici, izberi Nastavitve spletne strani in dovoli mikrofon, nato znova naloži stran.',
+  foot:'Imena not: C D E F G A H. Barve not lahko ponoviš z nalepkami na pravi klaviaturi.',
+  listen:'▶ Poslušaj',again:'↺ Od začetka',play:'Zaigraj',finger:'prst',wrong:'To je bil {x}. Poišči {y}.',
+  good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',miss:'Napačnih not: {n}',next:'Naprej',more:'Še enkrat',part:'Del {a} od {b}',
+  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša'},
+ en:{sub:'Play on the real keyboard. The tablet listens and shows the next key.',mic:'Turn on microphone',micon:'Microphone is listening',sens:'Sensitivity',
+  mtx:'Play any key: its name should appear here. If not, raise sensitivity or the keyboard volume.',
+  blocked:'The microphone is not allowed. In Safari tap aA in the address bar, choose Website Settings, allow the microphone and reload.',
+  foot:'Note names: C D E F G A B. You can copy the note colours onto the real keyboard with stickers.',
+  listen:'▶ Listen',again:'↺ Restart',play:'Play',finger:'finger',wrong:'That was {x}. Find {y}.',
+  good:['Great!','Super!','Well done!','Yes!'],done:'Song finished!',miss:'Wrong notes: {n}',next:'Next',more:'Again',part:'Part {a} of {b}',
+  noMic:'🎤 off: tap the keys',onMic:'🎤 listening'}};
+const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright'],
+ ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild'],
+ ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace']];
+const LES=[
+ {sl:'Najdi srednji C',en:'Find middle C',f:1,ph:[['C4 C4 C4 C4','4 4 4 4','']],tsl:'Bela tipka levo od dveh črnih, na sredini. Palec (1).',ten:'White key left of the two black keys, in the middle. Thumb (1).'},
+ {sl:'C, D in E',en:'C, D and E',f:1,ph:[['C4 D4 E4 E4 D4 C4 C4 D4 E4 D4 C4','2 2 4 2 2 4 2 2 2 2 4','']],tsl:'Palec na C, kazalec na D, sredinec na E.',ten:'Thumb on C, pointer on D, middle finger on E.'},
+ {sl:'Pet prstov',en:'Five fingers',f:1,ph:[['C4 D4 E4 F4 G4 G4 F4 E4 D4 C4','2 2 2 2 4 2 2 2 2 4','']],tsl:'Vsak prst ima svojo tipko: 1 2 3 4 5.',ten:'Every finger has its own key: 1 2 3 4 5.'},
+ {sl:'Mary ima ovčko',en:'Mary Had a Little Lamb',f:1,ph:[['E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4','2 2 2 2 2 2 4 2 2 4 2 2 4','Mary had a little lamb'],['E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4','2 2 2 2 2 2 2 2 2 2 2 2 8','Its fleece was white as snow']],tsl:'Prva prava pesmica. Roka ostane na mestu.',ten:'First real song. The hand stays in place.'},
+ {sl:'Oda radosti',en:'Ode to Joy',f:1,ph:[['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4',''],['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4','']],tsl:'Beethovnova melodija za pet prstov.',ten:'Beethoven\'s tune for five fingers.'},
+ {sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Najprej najdi prave tipke, za prste ne skrbi.',ten:'Find the right keys first, don\'t worry about fingers.'},
+ {sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija se ponovi dvakrat.',ten:'The same tune repeats twice.'},
+ {sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Konec pesmi gre počasi navzdol do C.',ten:'The ending walks down to C.'},
+ {sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
+let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
+const t=k=>T[lang][k];
+const nn=m=>NM[lang][m%12];
+
+/* ---------- audio out ---------- */
+let ac=null,quietUntil=0;
+const AC=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function tone(m,when,dur){const a=AC(),t0=a.currentTime+(when||0),f=440*2**((m-69)/12);
+ [[1,'triangle',.28],[2,'sine',.06]].forEach(([h,ty,v])=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f*h;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.01);g.gain.exponentialRampToValueAtTime(.0005,t0+Math.max(.35,dur||.6));
+  o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+(dur||.6)+.1)});
+ quietUntil=Math.max(quietUntil,performance.now()+((when||0)+(dur||.6))*1000+250)}
+
+/* ---------- microphone + pitch ---------- */
+let an=null,buf=null,micOn=false,hist=[],armed=true,peak=0,minS=1,lastAcc=-1,rms=0;
+const thr=()=>0.04/(sens*1.6);
+function detect(b,sr){const n=b.length;let s=0;for(let i=0;i<n;i++)s+=b[i]*b[i];rms=Math.sqrt(s/n);if(rms<thr())return -1;
+ const maxLag=Math.min(n-1,Math.floor(sr/85)),c=new Float32Array(maxLag+1);
+ for(let l=0;l<=maxLag;l++){let v=0;for(let j=0;j<n-l;j++)v+=b[j]*b[j+l];c[l]=v}
+ let d=0;while(d<maxLag&&c[d]>c[d+1])d++;let mx=-1,p=-1;for(let i=Math.max(d,Math.floor(sr/1300));i<maxLag;i++)if(c[i]>mx){mx=c[i];p=i}
+ if(p<1||mx<c[0]*.45)return -1;let T0=p;const x1=c[p-1],x2=c[p],x3=c[p+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;if(a)T0=p-bb/(2*a);return sr/T0}
+async function startMic(){AC();if(micOn)return;
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);micOn=true;$('#mictxt').textContent=t('mtx');loop()}
+ catch(e){micOn=false;$('#mictxt').textContent=t('blocked')}
+ paintMic()}
+function loop(){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);$('#lvl').style.width=Math.min(100,rms/thr()*25)+'%';
+ if(performance.now()<quietUntil){hist=[];armed=false;peak=0;minS=1;lastAcc=-1;requestAnimationFrame(loop);return}
+ const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;hist.push(m);if(hist.length>3)hist.shift();
+ const stable=m>0&&hist.length===3&&hist.every(x=>x===m);
+ if(!armed){peak=Math.max(peak,rms);minS=Math.min(minS,rms);
+  if(m<0&&rms<thr()*1.2)armed=true;else if(minS<peak*.8&&rms>minS*1.6)armed=true;else if(stable&&m!==lastAcc)armed=true}
+ if(stable){$('#heard0').textContent=nn(m)}
+ if(armed&&stable){armed=false;peak=rms;minS=rms;lastAcc=m;onNote(m)}
+ requestAnimationFrame(loop)}
+function paintMic(){$('#micbtn').textContent=micOn?t('micon'):t('mic');$('#ms').textContent=micOn?t('onMic'):t('noMic')}
+
+/* ---------- home ---------- */
+function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
+ $('#senl').textContent=t('sens');$('#foot').textContent=t('foot');if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
+ $('#list').innerHTML=LES.map((l,i)=>{const s=stars[i]||0,first=midi(l.ph[0][0].split(' ')[0]);
+  return `<button class="les" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)open(+b.dataset.i)});
+$('#lang').onclick=()=>{lang=lang==='sl'?'en':'sl';save('pk-lang',lang);home()};
+$('#micbtn').onclick=startMic;$('#pmic').onclick=startMic;
+$('#sens').value=sens;$('#sens').oninput=e=>{sens=+e.target.value;save('pk-sens',sens)};
+
+/* ---------- keyboard ---------- */
+const WH=[];for(let o=4;o<=5;o++)for(const L of 'CDEFGAB')WH.push(L+o);WH.push('C6');
+(function buildKb(){const kb=$('#kb'),w=100/WH.length;let h='';
+ WH.forEach(n=>{h+=`<div class="w" data-m="${midi(n)}"></div>`});
+ WH.forEach((n,i)=>{if('CDFGA'.includes(n[0])&&n!=='C6')h+=`<div class="k" data-m="${midi(n)+1}" style="left:${(i+1)*w-w*.3}%;width:${w*.6}%"></div>`});
+ kb.innerHTML=h;
+ kb.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;tone(m,0,.7);onNote(m)})})();
+function kbLabels(){document.querySelectorAll('.w').forEach(k=>k.textContent=nn(+k.dataset.m))}
+function flash(m,cls){const k=document.querySelector(`#kb [data-m="${m}"]`)||[...document.querySelectorAll('#kb .w')].find(x=>+x.dataset.m%12===m%12);
+ if(!k)return;k.classList.add(cls);setTimeout(()=>k.classList.remove(cls),350)}
+
+/* ---------- play ---------- */
+let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[];
+function open(i){cur=i;const l=LES[i];notes=[];nph=l.ph.length;
+ l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' ');ns.forEach((n,j)=>notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2]}))});
+ idx=0;wrong=0;$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
+ $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();draw();scrollTo(0,0)}
+function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%';
+ document.querySelectorAll('#kb .tgt').forEach(k=>k.classList.remove('tgt'));
+ if(!n)return;const k=document.querySelector(`#kb [data-m="${n.m}"]`);if(k){k.classList.add('tgt');k.style.setProperty('--c',COL[n.m%12])}
+ const big=$('#big');big.textContent=nn(n.m);big.style.background=COL[n.m%12];
+ const f=LES[cur].f&&FING[n.m];$('#say').innerHTML=`${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} ${f}`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
+ $('#lyric').textContent=lang==='en'&&n.ly?n.ly:(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
+ staff()}
+function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+12);let g='';
+ for(let s=2;s<=10;s+=2)g+=`<line x1="10" x2="630" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.4" opacity=".7"/>`;
+ g+=`<text x="16" y="114" font-size="66" fill="var(--ink)">𝄞</text>`;
+ win.forEach((n,i)=>{const x=110+i*44,cy=y(n.s),c=COL[n.m%12],gi=st+i,op=gi<idx?.28:1;
+  g+=`<g opacity="${op}">`;
+  if(gi===idx)g+=`<circle cx="${x}" cy="${cy}" r="17" fill="${c}" opacity=".25"/>`;
+  if(n.s<=0)g+=`<line x1="${x-14}" x2="${x+14}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-width="1.4"/>`;
+  g+=n.s<6?`<line x1="${x+7}" x2="${x+7}" y1="${cy}" y2="${cy-36}" stroke="${c}" stroke-width="2.4"/>`:`<line x1="${x-7}" x2="${x-7}" y1="${cy}" y2="${cy+36}" stroke="${c}" stroke-width="2.4"/>`;
+  g+=`<ellipse cx="${x}" cy="${cy}" rx="8.5" ry="6.2" fill="${c}" transform="rotate(-20 ${x} ${cy})"/>`;
+  g+=`<text x="${x}" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">${nn(n.m)}</text></g>`});
+ $('#staff').innerHTML=g}
+function onNote(m){if($('#play').style.display!=='block'||idx>=notes.length)return;const n=notes[idx];
+ if(m%12===n.m%12){flash(m,'ok');idx++;const b=$('#big');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),150);
+  if(idx>=notes.length){draw();setTimeout(finish,400)}else draw()}
+ else{wrong++;flash(m,'bad');$('#say').innerHTML=t('wrong').replace('{x}',`<b>${nn(m)}</b>`).replace('{y}',`<b>${nn(n.m)}</b>`)}}
+function finish(){const s=wrong<=2?3:wrong<=6?2:1;if(s>(stars[cur]||0)){stars[cur]=s;save('pk-stars',stars)}
+ $('#ovst').textContent='★'.repeat(s)+'☆'.repeat(3-s);const g=t('good');$('#ovtx').textContent=`${g[Math.floor(Math.random()*g.length)]} ${t('done')} ${t('miss').replace('{n}',wrong)}`;
+ $('#ovagain').textContent=t('more');$('#ovnext').textContent=t('next');$('#ovnext').style.display=cur<LES.length-1?'':'none';$('#ov').style.display='grid'}
+function stopListen(){timers.forEach(clearTimeout);timers=[]}
+$('#listen').onclick=()=>{stopListen();const n0=notes[idx]||notes[0],ph=n0.ph;let when=0;const q=.21;
+ notes.forEach(n=>{if(n.ph!==ph)return;tone(n.m,when,n.d*q*1.1);const m=n.m;timers.push(setTimeout(()=>flash(m,'ok'),when*1000));when+=n.d*q})};
+$('#again').onclick=()=>{stopListen();idx=0;wrong=0;draw()};
+$('#back').onclick=()=>{stopListen();$('#play').style.display='none';$('#home').style.display='block';home()};
+$('#ovagain').onclick=()=>{$('#ov').style.display='none';open(cur)};
+$('#ovnext').onclick=()=>{$('#ov').style.display='none';open(cur+1)};
+home();
+}
+</script>
+</body>
+</html>
