@@ -57,9 +57,27 @@ h2{font-size:24px;margin:0}
 .ov .st{font-size:56px;color:#f2b600;letter-spacing:6px}
 .ov p{font-size:20px}
 .note{font-size:14px;color:var(--mut);margin-top:26px}
+/* Christmas theme for the Silent Night lessons */
+body.xmas{--bg:#0e1a3c;--card:#1c2a58;--ink:#f6f3ff;--mut:#b8c1e8;--line:#e8ecff;--acc:#d7263d;background:radial-gradient(ellipse at 50% 0,#22377a 0,#0e1a3c 60%) fixed}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none;z-index:0}
+body.xmas #snow{display:block}
+#snow i{position:absolute;top:-12px;color:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh) rotate(200deg)}}
+#play,.ov{position:relative;z-index:1}.ov{position:fixed}
+#tree{display:none;width:150px;height:175px}
+body.xmas #tree{display:block}
+#tree .on{filter:drop-shadow(0 0 5px currentColor)}
+#tree .top{transition:fill .4s}
+#tree .top.lit{fill:#ffd23f;filter:drop-shadow(0 0 10px #ffd23f)}
+.xmsg{display:none;font-size:26px;font-weight:700;color:#ffd23f;margin:0}
+body.xmas .xmsg{display:block}
+.les.xm{background:linear-gradient(135deg,#1c2a58,#0e1a3c);color:#f6f3ff}
+.les.xm b{background:#d7263d!important}
+@media(prefers-reduced-motion:reduce){#snow i{animation:none;display:none}}
 </style>
 </head>
 <body>
+<div id="snow" aria-hidden="true"></div>
 <section id="home">
   <header class="hero">
     <div><h1 id="h1">Klavirček</h1><p id="sub"></p></div>
@@ -83,12 +101,12 @@ h2{font-size:24px;margin:0}
   <div class="prog"><i id="pg"></i></div>
   <p class="lyric" id="lyric"></p>
   <svg class="staff" id="staff" viewBox="0 0 640 160" preserveAspectRatio="xMidYMid meet"></svg>
-  <div class="mid"><div class="big" id="big">C</div><div class="say" id="say"></div></div>
+  <div class="mid"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big">C</div><div class="say" id="say"></div></div>
   <div class="kb" id="kb"></div>
   <div class="ctrl"><button id="listen"></button><button id="again"></button><span class="ms" id="ms"></span></div>
 </section>
 
-<div class="ov" id="ov"><div><div class="st" id="ovst"></div><p id="ovtx"></p><div class="ctrl"><button id="ovagain"></button><button class="pri" id="ovnext"></button></div></div></div>
+<div class="ov" id="ov"><div><p class="xmsg" id="xmsg"></p><div class="st" id="ovst"></div><p id="ovtx"></p><div class="ctrl"><button id="ovagain"></button><button class="pri" id="ovnext"></button></div></div></div>
 
 <script>
 {
@@ -108,14 +126,14 @@ const T={
   foot:'Imena not: C D E F G A H. Barve not lahko ponoviš z nalepkami na pravi klaviaturi.',
   listen:'▶ Poslušaj',again:'↺ Od začetka',play:'Zaigraj',finger:'prst',wrong:'To je bil {x}. Poišči {y}.',
   good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',miss:'Napačnih not: {n}',next:'Naprej',more:'Še enkrat',part:'Del {a} od {b}',
-  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša'},
+  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',xmas:'🎄 Vesel božič! 🎄'},
  en:{sub:'Play on the real keyboard. The tablet listens and shows the next key.',mic:'Turn on microphone',micon:'Microphone is listening',sens:'Sensitivity',
   mtx:'Play any key: its name should appear here. If not, raise sensitivity or the keyboard volume.',
   blocked:'The microphone is not allowed. In Safari tap aA in the address bar, choose Website Settings, allow the microphone and reload.',
   foot:'Note names: C D E F G A B. You can copy the note colours onto the real keyboard with stickers.',
   listen:'▶ Listen',again:'↺ Restart',play:'Play',finger:'finger',wrong:'That was {x}. Find {y}.',
   good:['Great!','Super!','Well done!','Yes!'],done:'Song finished!',miss:'Wrong notes: {n}',next:'Next',more:'Again',part:'Part {a} of {b}',
-  noMic:'🎤 off: tap the keys',onMic:'🎤 listening'}};
+  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',xmas:'🎄 Merry Christmas! 🎄'}};
 const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright'],
  ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild'],
  ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace']];
@@ -125,10 +143,10 @@ const LES=[
  {sl:'Pet prstov',en:'Five fingers',f:1,ph:[['C4 D4 E4 F4 G4 G4 F4 E4 D4 C4','2 2 2 2 4 2 2 2 2 4','']],tsl:'Vsak prst ima svojo tipko: 1 2 3 4 5.',ten:'Every finger has its own key: 1 2 3 4 5.'},
  {sl:'Mary ima ovčko',en:'Mary Had a Little Lamb',f:1,ph:[['E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4','2 2 2 2 2 2 4 2 2 4 2 2 4','Mary had a little lamb'],['E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4','2 2 2 2 2 2 2 2 2 2 2 2 8','Its fleece was white as snow']],tsl:'Prva prava pesmica. Roka ostane na mestu.',ten:'First real song. The hand stays in place.'},
  {sl:'Oda radosti',en:'Ode to Joy',f:1,ph:[['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4',''],['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4','']],tsl:'Beethovnova melodija za pet prstov.',ten:'Beethoven\'s tune for five fingers.'},
- {sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Najprej najdi prave tipke, za prste ne skrbi.',ten:'Find the right keys first, don\'t worry about fingers.'},
- {sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija se ponovi dvakrat.',ten:'The same tune repeats twice.'},
- {sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Konec pesmi gre počasi navzdol do C.',ten:'The ending walks down to C.'},
- {sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
+ {xm:1,sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Najprej najdi prave tipke, za prste ne skrbi.',ten:'Find the right keys first, don\'t worry about fingers.'},
+ {xm:1,sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija se ponovi dvakrat.',ten:'The same tune repeats twice.'},
+ {xm:1,sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Konec pesmi gre počasi navzdol do C.',ten:'The ending walks down to C.'},
+ {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][m%12];
@@ -170,7 +188,7 @@ function paintMic(){$('#micbtn').textContent=micOn?t('micon'):t('mic');$('#ms').
 function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
  $('#senl').textContent=t('sens');$('#foot').textContent=t('foot');if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
  $('#list').innerHTML=LES.map((l,i)=>{const s=stars[i]||0,first=midi(l.ph[0][0].split(' ')[0]);
-  return `<button class="les" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
+  return `<button class="les${l.xm?' xm':''}" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)open(+b.dataset.i)});
 $('#lang').onclick=()=>{lang=lang==='sl'?'en':'sl';save('pk-lang',lang);home()};
 $('#micbtn').onclick=startMic;$('#pmic').onclick=startMic;
@@ -191,14 +209,14 @@ function flash(m,cls){const k=document.querySelector(`#kb [data-m="${m}"]`)||[..
 let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[];
 function open(i){cur=i;const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' ');ns.forEach((n,j)=>notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2]}))});
- idx=0;wrong=0;$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
+ idx=0;wrong=0;document.body.classList.toggle('xmas',!!l.xm);if(l.xm)buildTree();$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
  $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();draw();scrollTo(0,0)}
 function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%';
  document.querySelectorAll('#kb .tgt').forEach(k=>k.classList.remove('tgt'));
  if(!n)return;const k=document.querySelector(`#kb [data-m="${n.m}"]`);if(k){k.classList.add('tgt');k.style.setProperty('--c',COL[n.m%12])}
  const big=$('#big');big.textContent=nn(n.m);big.style.background=COL[n.m%12];
  const f=LES[cur].f&&FING[n.m];$('#say').innerHTML=`${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} ${f}`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
- $('#lyric').textContent=lang==='en'&&n.ly?n.ly:(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
+ if(LES[cur].xm)lightTree();$('#lyric').textContent=lang==='en'&&n.ly?n.ly:(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
  staff()}
 function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+12);let g='';
  for(let s=2;s<=10;s+=2)g+=`<line x1="10" x2="630" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.4" opacity=".7"/>`;
@@ -216,15 +234,27 @@ function onNote(m){if($('#play').style.display!=='block'||idx>=notes.length)retu
   if(idx>=notes.length){draw();setTimeout(finish,400)}else draw()}
  else{wrong++;flash(m,'bad');$('#say').innerHTML=t('wrong').replace('{x}',`<b>${nn(m)}</b>`).replace('{y}',`<b>${nn(n.m)}</b>`)}}
 function finish(){const s=wrong<=2?3:wrong<=6?2:1;if(s>(stars[cur]||0)){stars[cur]=s;save('pk-stars',stars)}
- $('#ovst').textContent='★'.repeat(s)+'☆'.repeat(3-s);const g=t('good');$('#ovtx').textContent=`${g[Math.floor(Math.random()*g.length)]} ${t('done')} ${t('miss').replace('{n}',wrong)}`;
+ $('#xmsg').textContent=t('xmas');$('#ovst').textContent='★'.repeat(s)+'☆'.repeat(3-s);const g=t('good');$('#ovtx').textContent=`${g[Math.floor(Math.random()*g.length)]} ${t('done')} ${t('miss').replace('{n}',wrong)}`;
  $('#ovagain').textContent=t('more');$('#ovnext').textContent=t('next');$('#ovnext').style.display=cur<LES.length-1?'':'none';$('#ov').style.display='grid'}
 function stopListen(){timers.forEach(clearTimeout);timers=[]}
 $('#listen').onclick=()=>{stopListen();const n0=notes[idx]||notes[0],ph=n0.ph;let when=0;const q=.21;
  notes.forEach(n=>{if(n.ph!==ph)return;tone(n.m,when,n.d*q*1.1);const m=n.m;timers.push(setTimeout(()=>flash(m,'ok'),when*1000));when+=n.d*q})};
 $('#again').onclick=()=>{stopListen();idx=0;wrong=0;draw()};
-$('#back').onclick=()=>{stopListen();$('#play').style.display='none';$('#home').style.display='block';home()};
+$('#back').onclick=()=>{stopListen();document.body.classList.remove('xmas');$('#play').style.display='none';$('#home').style.display='block';home()};
 $('#ovagain').onclick=()=>{$('#ov').style.display='none';open(cur)};
 $('#ovnext').onclick=()=>{$('#ov').style.display='none';open(cur+1)};
+/* ---------- Christmas: snow + tree whose lights turn on note by note ---------- */
+(function snow(){let h='';for(let i=0;i<34;i++){const x=(i*37)%100,d=7+(i*13)%9,dl=-(i*7)%14,z=10+(i*5)%14;
+ h+=`<i style="left:${x}%;font-size:${z}px;animation-duration:${d}s;animation-delay:${dl}s">❄</i>`}$('#snow').innerHTML=h})();
+const LC=['#ff4d5a','#ffd23f','#4da3ff','#5be37d','#ff8fd0'];
+function buildTree(){let g=`<rect x="66" y="150" width="18" height="20" rx="3" fill="#7a4a24"/>`;
+ [[75,18,40,70],[75,48,28,108],[75,82,14,150]].forEach(([x,y1,hw,y2])=>{g+=`<polygon points="${x},${y1} ${x-hw-(y2-y1)*.55},${y2} ${x+hw+(y2-y1)*.55},${y2}" fill="#1f8a4c"/>`});
+ const k=notes.length;for(let i=0;i<k;i++){const fy=(i+.7)/(k+.4),y=34+fy*106,half=8+fy*58,fx=((i*0.618)%1)*2-1,x=75+fx*half*.68;
+  g+=`<circle class="lt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${k>20?3.6:5}" fill="#3a4466" style="color:${LC[i%LC.length]}"/>`}
+ g+=`<polygon class="top" points="75,2 79,12 90,12 81,18 85,29 75,22 65,29 69,18 60,12 71,12" fill="#6b6f86"/>`;
+ $('#tree').innerHTML=g}
+function lightTree(){document.querySelectorAll('#tree .lt').forEach((c,i)=>{const on=i<idx;c.classList.toggle('on',on);c.setAttribute('fill',on?c.style.color:'#3a4466')});
+ $('#tree .top').classList.toggle('lit',idx>=notes.length)}
 home();
 }
 </script>
