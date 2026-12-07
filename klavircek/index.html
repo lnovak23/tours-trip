@@ -49,6 +49,12 @@ h2{font-size:24px;margin:0}
 .w.ok{background:#8ee6a8!important}.w.bad,.k.bad{background:#ff9a9e!important}.k.ok{background:#2fb36a!important}
 .fb{position:absolute;top:63%;z-index:3;left:50%;transform:translateX(-50%);width:clamp(30px,5vw,46px);height:clamp(30px,5vw,46px);border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:clamp(18px,3.2vw,28px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .k .fb{top:auto;bottom:8px}
+#hand{width:clamp(110px,16vw,150px);height:auto}
+#hand .fg{fill:light-dark(#ffe1c7,#f3c9a6);stroke:#c98d63;stroke-width:2;transition:fill .2s}
+#hand .fg.on{fill:var(--acc);stroke:var(--acc)}
+#hand text{font:700 19px Fredoka,system-ui,sans-serif;fill:#7a4a24;text-anchor:middle;pointer-events:none}
+#hand text.on{fill:#fff}
+#hand .cap{font-size:12px;font-weight:600;fill:var(--mut)}
 .w.mc::after{content:"";position:absolute;bottom:38px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 @keyframes pulse{50%{filter:brightness(1.08);box-shadow:inset 0 -10px 0 var(--c)}}
 @media(prefers-reduced-motion:reduce){.w.tgt{animation:none}.big{transition:none}}
@@ -106,7 +112,7 @@ body.xmas .xmsg{display:block}
   <div class="prog"><i id="pg"></i></div>
   <p class="lyric" id="lyric"></p>
   <svg class="staff" id="staff" viewBox="0 0 640 160" preserveAspectRatio="xMidYMid meet"></svg>
-  <div class="mid"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big">C</div><div class="say" id="say"></div></div>
+  <div class="mid"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big">C</div><div class="say" id="say"></div><svg id="hand" viewBox="-18 0 188 178" role="img" aria-label="desna roka: prsti 1 do 5"></svg></div>
   <div class="kb" id="kb"></div>
   <div class="ctrl"><button id="listen"></button><button id="again"></button><span class="ms" id="ms"></span></div>
 </section>
@@ -222,7 +228,7 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
  if(!n)return;const f=n.fg||(LES[cur].f&&FING[n.m]);const k=document.querySelector(`#kb [data-m="${n.m}"]`);if(k){k.classList.add('tgt');k.style.setProperty('--c',COL[n.m%12]);
   if(f){const b=document.createElement('span');b.className='fb';b.textContent=f;k.appendChild(b)}}
  const big=$('#big');big.textContent=nn(n.m);big.style.background=COL[n.m%12];
- $('#say').innerHTML=`${n.sh?`<span class="shift">${t('shift').replace('{x}',nn(n.sh))}</span>`:''}${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} <span class="fn">${f}</span>`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
+ drawHand(f);$('#say').innerHTML=`${n.sh?`<span class="shift">${t('shift').replace('{x}',nn(n.sh))}</span>`:''}${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} <span class="fn">${f}</span>`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
  if(LES[cur].xm)lightTree();$('#lyric').textContent=lang==='en'&&n.ly?n.ly:(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
  staff()}
 function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+12);let g='';
@@ -253,6 +259,14 @@ $('#again').onclick=()=>{stopListen();idx=0;wrong=0;draw()};
 $('#back').onclick=()=>{stopListen();document.body.classList.remove('xmas');$('#play').style.display='none';$('#home').style.display='block';home()};
 $('#ovagain').onclick=()=>{$('#ov').style.display='none';open(cur)};
 $('#ovnext').onclick=()=>{$('#ov').style.display='none';open(cur+1)};
+/* ---------- hand diagram: which finger is which number ---------- */
+const FD=[[1,'translate(46 122) rotate(-52)',-13,-62,26,66,-38],[2,0,42,30,25,80,56],[3,0,70,14,25,96,40],[4,0,98,24,25,86,50],[5,0,126,48,22,62,72]];
+function drawHand(f){let g='';
+ FD.forEach(([n,tr,x,y,w,h,ty])=>{const on=n===f?' on':'';
+  g+=`<g${tr?` transform="${tr}"`:''}><rect class="fg${on}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}"/><text class="${on.trim()}" x="${x+w/2}" y="${ty}">${n}</text></g>`});
+ g+=`<rect x="38" y="92" width="114" height="66" rx="28" class="fg"/>`;
+ g+=`<text class="cap" x="95" y="172">${lang==='sl'?'desna roka':'right hand'}</text>`;
+ $('#hand').innerHTML=g}
 /* ---------- Christmas: snow + tree whose lights turn on note by note ---------- */
 (function snow(){let h='';for(let i=0;i<34;i++){const x=(i*37)%100,d=7+(i*13)%9,dl=-(i*7)%14,z=10+(i*5)%14;
  h+=`<i style="left:${x}%;font-size:${z}px;animation-duration:${d}s;animation-delay:${dl}s">❄</i>`}$('#snow').innerHTML=h})();
