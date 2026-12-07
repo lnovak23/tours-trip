@@ -55,6 +55,8 @@ h2{font-size:24px;margin:0}
 #hand text{font:700 19px Fredoka,system-ui,sans-serif;fill:#7a4a24;text-anchor:middle;pointer-events:none}
 #hand text.on{fill:#fff}
 #hand .cap{font-size:12px;font-weight:600;fill:var(--mut)}
+.pm{display:flex;gap:8px;align-items:center;width:min(30vw,200px)}.pm .meter{flex:1}.pm b{min-width:44px;text-align:center;font-size:22px}
+#pmic.off{background:var(--acc);color:#fff;animation:pulse2 1.2s infinite}@keyframes pulse2{50%{opacity:.6}}
 .w.mc::after{content:"";position:absolute;bottom:38px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 @keyframes pulse{50%{filter:brightness(1.08);box-shadow:inset 0 -10px 0 var(--c)}}
 @media(prefers-reduced-motion:reduce){.w.tgt{animation:none}.big{transition:none}}
@@ -108,7 +110,7 @@ body.xmas .xmsg{display:block}
 </section>
 
 <section id="play">
-  <div class="bar"><button id="back" aria-label="back">←</button><h2 id="pt"></h2><button id="pmic">🎤</button></div>
+  <div class="bar"><button id="back" aria-label="back">←</button><h2 id="pt"></h2><div class="pm"><div class="meter"><i id="lvl2"></i></div><b id="heard1">–</b></div><button id="pmic">🎤</button></div>
   <div class="prog"><i id="pg"></i></div>
   <p class="lyric" id="lyric"></p>
   <svg class="staff" id="staff" viewBox="0 0 640 160" preserveAspectRatio="xMidYMid meet"></svg>
@@ -179,21 +181,23 @@ function detect(b,sr){const n=b.length;let s=0;for(let i=0;i<n;i++)s+=b[i]*b[i];
  for(let l=0;l<=maxLag;l++){let v=0;for(let j=0;j<n-l;j++)v+=b[j]*b[j+l];c[l]=v}
  let d=0;while(d<maxLag&&c[d]>c[d+1])d++;let mx=-1,p=-1;for(let i=Math.max(d,Math.floor(sr/1300));i<maxLag;i++)if(c[i]>mx){mx=c[i];p=i}
  if(p<1||mx<c[0]*.45)return -1;let T0=p;const x1=c[p-1],x2=c[p],x3=c[p+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;if(a)T0=p-bb/(2*a);return sr/T0}
-async function startMic(){AC();if(micOn)return;
+async function startMic(){if(micOn)return;AC();
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  try{ac.close()}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();try{await ac.resume()}catch(e){}
   const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);micOn=true;$('#mictxt').textContent=t('mtx');loop()}
  catch(e){micOn=false;$('#mictxt').textContent=t('blocked')}
  paintMic()}
-function loop(){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);$('#lvl').style.width=Math.min(100,rms/thr()*25)+'%';
+function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
+ an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);const lw=Math.min(100,rms/thr()*25)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;
  if(performance.now()<quietUntil){hist=[];armed=false;peak=0;minS=1;lastAcc=-1;requestAnimationFrame(loop);return}
  const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;hist.push(m);if(hist.length>3)hist.shift();
  const stable=m>0&&hist.length===3&&hist.every(x=>x===m);
  if(!armed){peak=Math.max(peak,rms);minS=Math.min(minS,rms);
   if(m<0&&rms<thr()*1.2)armed=true;else if(minS<peak*.8&&rms>minS*1.6)armed=true;else if(stable&&m!==lastAcc)armed=true}
- if(stable){$('#heard0').textContent=nn(m)}
+ if(stable){$('#heard0').textContent=nn(m);$('#heard1').textContent=nn(m)}
  if(armed&&stable){armed=false;peak=rms;minS=rms;lastAcc=m;onNote(m)}
  requestAnimationFrame(loop)}
-function paintMic(){$('#micbtn').textContent=micOn?t('micon'):t('mic');$('#ms').textContent=micOn?t('onMic'):t('noMic')}
+function paintMic(){$('#pmic').classList.toggle('off',!micOn);$('#micbtn').textContent=micOn?t('micon'):t('mic');$('#ms').textContent=micOn?t('onMic'):t('noMic')}
 
 /* ---------- home ---------- */
 function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
@@ -218,7 +222,7 @@ function flash(m,cls){const k=document.querySelector(`#kb [data-m="${m}"]`)||[..
 
 /* ---------- play ---------- */
 let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[];
-function open(i){cur=i;const l=LES[i];notes=[];nph=l.ph.length;
+function open(i){if(!micOn)startMic();cur=i;const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
   notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
  idx=0;wrong=0;document.body.classList.toggle('xmas',!!l.xm);if(l.xm)buildTree();$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
@@ -279,6 +283,7 @@ function buildTree(){let g=`<rect x="66" y="150" width="18" height="20" rx="3" f
  $('#tree').innerHTML=g}
 function lightTree(){document.querySelectorAll('#tree .lt').forEach((c,i)=>{const on=i<idx;c.classList.toggle('on',on);c.setAttribute('fill',on?c.style.color:'#3a4466')});
  $('#tree .top').classList.toggle('lit',idx>=notes.length)}
+document.addEventListener('touchend',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})},{passive:true});
 home();
 }
 </script>
