@@ -86,6 +86,9 @@ body.xmas #tree{display:block}
 body.xmas .xmsg{display:block}
 .les.xm{background:linear-gradient(135deg,#1c2a58,#0e1a3c);color:#f6f3ff}
 .les.xm b{background:#d7263d!important}
+#tap{z-index:20}#tap button{font-size:26px;padding:28px 34px;border-radius:28px;max-width:420px}
+.dbg{display:none;background:var(--card);border-radius:18px;padding:12px 14px;margin-top:14px;font-size:14px}.dbg.on{display:block}.dbg pre{margin:0 0 10px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}.dbg button{margin-right:8px}
+#foot{cursor:pointer}
 @media(prefers-reduced-motion:reduce){#snow i{animation:none;display:none}}
 </style>
 </head>
@@ -106,6 +109,7 @@ body.xmas .xmsg{display:block}
     </div>
     <div class="list" id="list"></div>
     <p class="note" id="foot"></p>
+    <div class="dbg" id="dbg"><pre id="dbgt"></pre><button id="recb"></button><button class="pri" id="sendb" style="display:none"></button></div>
   </div>
 </section>
 
@@ -119,6 +123,7 @@ body.xmas .xmsg{display:block}
   <div class="ctrl"><button id="listen"></button><button id="again"></button><span class="ms" id="ms"></span></div>
 </section>
 
+<div class="ov" id="tap"><button class="pri" id="tapb"></button></div>
 <div class="ov" id="ov"><div><p class="xmsg" id="xmsg"></p><div class="st" id="ovst"></div><p id="ovtx"></p><div class="ctrl"><button id="ovagain"></button><button class="pri" id="ovnext"></button></div></div></div>
 
 <script>
@@ -139,14 +144,14 @@ const T={
   foot:'Imena not: C D E F G A H. Barve not lahko ponoviš z nalepkami na pravi klaviaturi.',
   listen:'▶ Poslušaj',again:'↺ Od začetka',play:'Zaigraj',finger:'prst',wrong:'To je bil {x}. Poišči {y}.',
   good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',miss:'Napačnih not: {n}',next:'Naprej',more:'Še enkrat',part:'Del {a} od {b}',
-  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',shift:'✋ Premakni roko: palec na {x}',xmas:'🎄 Vesel božič! 🎄'},
+  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',shift:'✋ Premakni roko: palec na {x}',xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam… {n} s',send:'📤 Pošlji posnetek'},
  en:{sub:'Play on the real keyboard. The tablet listens and shows the next key.',mic:'Turn on microphone',micon:'Microphone is listening',sens:'Sensitivity',
   mtx:'Play any key: its name should appear here. If not, raise sensitivity or the keyboard volume.',
   blocked:'The microphone is not allowed. In Safari tap aA in the address bar, choose Website Settings, allow the microphone and reload.',
   foot:'Note names: C D E F G A B. You can copy the note colours onto the real keyboard with stickers.',
   listen:'▶ Listen',again:'↺ Restart',play:'Play',finger:'finger',wrong:'That was {x}. Find {y}.',
   good:['Great!','Super!','Well done!','Yes!'],done:'Song finished!',miss:'Wrong notes: {n}',next:'Next',more:'Again',part:'Part {a} of {b}',
-  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',shift:'✋ Move your hand: thumb on {x}',xmas:'🎄 Merry Christmas! 🎄'}};
+  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',shift:'✋ Move your hand: thumb on {x}',xmas:'🎄 Merry Christmas! 🎄',tap:'👆 Tap here to start listening',rec:'● Record 15 s',recing:'Recording… {n} s',send:'📤 Send recording'}};
 const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night','3>E 4 3 1 3 4 3 1'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright','5>G 5 3 4 4 1'],
  ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child','3>E 3 5 4 3 2 3 2 1'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild','3 3 5 4 3 2 3 2 1'],
  ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace','3>B 3 5 3 1 2 4'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace','4>G 1 3>C 5 4 2 1']];
@@ -174,42 +179,67 @@ function tone(m,when,dur){const a=AC(),t0=a.currentTime+(when||0),f=440*2**((m-6
  quietUntil=Math.max(quietUntil,performance.now()+((when||0)+(dur||.6))*1000+250)}
 
 /* ---------- microphone + pitch ---------- */
-let rh=[],accT=0,an=null,buf=null,micOn=false,hist=[],armed=true,peak=0,minS=1,lastAcc=-1,rms=0;
-let floor=0.002,clar=0;
+let accT=0,an=null,buf=null,micOn=false,hist=[],armed=true,lastAcc=-1,rms=0,stream=null,src=null,starting=false,zeroT=0,oh=[],onPk=0,accPk=0,onT=0,recN=null,rec=null;
+let floor=0.002,clar=0,freq=0;
 const thr=()=>Math.max(0.00012,floor*(1.3+(10-sens)*0.35));
 function track(x){if(x<floor)floor=floor*.7+x*.3;else floor+=(x-floor)*.0003}
 function detect(b,sr){const n=b.length;let s2=0,mean=0;for(let i=0;i<n;i++)mean+=b[i];mean/=n;
  for(let i=0;i<n;i++)s2+=(b[i]-mean)**2;rms=Math.sqrt(s2/n);track(rms);if(rms<thr())return -1;
- const W=Math.min(n,2048),maxLag=Math.min(W-1,Math.floor(sr/70)),minLag=Math.floor(sr/1400),nsdf=new Float32Array(maxLag+1);
- for(let t=0;t<=maxLag;t++){let ac2=0,m=0;for(let j=0;j<W-t;j++){const x=b[j]-mean,y=b[j+t]-mean;ac2+=x*y;m+=x*x+y*y}nsdf[t]=m?2*ac2/m:0}
+ const W=Math.min(n,2048),o=n-W,maxLag=Math.min(W-1,Math.floor(sr/70)),minLag=Math.floor(sr/1400),nsdf=new Float32Array(maxLag+1);
+ for(let t=0;t<=maxLag;t++){let ac2=0,m=0;for(let j=0;j<W-t;j++){const x=b[o+j]-mean,y=b[o+j+t]-mean;ac2+=x*y;m+=x*x+y*y}nsdf[t]=m?2*ac2/m:0}
  const peaks=[];let t=1;while(t<maxLag&&nsdf[t]>0)t++;
  for(;t<maxLag;t++){if(nsdf[t]>0){let pk=t;while(t<maxLag&&nsdf[t]>0){if(nsdf[t]>nsdf[pk])pk=t;t++}if(pk>=minLag)peaks.push(pk)}}
  if(!peaks.length)return -1;let best=0;peaks.forEach(p=>{if(nsdf[p]>best)best=nsdf[p]});
  const p=peaks.find(q=>nsdf[q]>=best*.88);clar=nsdf[p];if(clar<.55)return -1;
  const x1=nsdf[p-1],x2=nsdf[p],x3=nsdf[p+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;return sr/(a?p-bb/(2*a):p)}
-async function startMic(){if(micOn)return;AC();
- try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
-  try{ac.close()}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();try{await ac.resume()}catch(e){}
-  const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);micOn=true;$('#mictxt').textContent=t('mtx');loop()}
+/* iOS: the AudioContext is made after the stream is granted (an earlier one can deliver silence).
+   If it then stays suspended or silent, a big button asks for one tap, which rebuilds it inside a user gesture. */
+function wire(){try{if(ac)ac.close()}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();
+ src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);
+ return ac.resume().catch(()=>{})}
+async function startMic(){if(micOn||starting)return;starting=true;AC();
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  await wire();micOn=true;zeroT=performance.now();$('#mictxt').textContent=t('mtx');loop()}
  catch(e){micOn=false;$('#mictxt').textContent=t('blocked')}
- paintMic()}
+ starting=false;paintMic()}
+function needTap(on){const d=on&&micOn?'grid':'none';if($('#tap').style.display!==d)$('#tap').style.display=d}
+$('#tap').onclick=async()=>{needTap(false);if(stream){await wire();zeroT=performance.now()}};
+/* level over the newest 1024 samples (about 20 ms): used to see a new key press (onset) */
+function shortRms(){let s=0;for(let i=buf.length-1024;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/1024)}
+function target(){return $('#play').style.display==='block'&&notes[idx]?notes[idx].m%12:-1}
 function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
- an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);const lw=Math.min(100,Math.max(0,Math.log(rms/floor)/Math.log(30))*100)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;
- if(performance.now()<quietUntil){hist=[];armed=false;peak=0;minS=1;lastAcc=-1;requestAnimationFrame(loop);return}
+ an.getFloatTimeDomainData(buf);const now=performance.now(),f=detect(buf,ac.sampleRate);freq=f;
+ if(ac.state==='running'&&rms>0)zeroT=now;needTap(now-zeroT>1500);
+ const lw=Math.min(100,Math.max(0,Math.log(rms/floor)/Math.log(30))*100)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;
+ if(dbgOn)paintDbg(f);
+ const r=shortRms();oh.push([now,r]);while(oh.length&&now-oh[0][0]>150)oh.shift();
+ if(now<quietUntil){hist=[];armed=false;lastAcc=-1;requestAnimationFrame(loop);return}
  const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;hist.push(m);if(hist.length>3)hist.shift();
- const stable=m>0&&hist.filter(x=>x>0&&x%12===m%12).length>=2;
- rh.push(rms);if(rh.length>8)rh.shift();
- if(!armed&&performance.now()-accT>160){peak=Math.max(peak,rms);minS=Math.min(minS,rms);const lo=Math.min(...rh.slice(0,-1));
-  if(m<0&&rms<thr()*1.2)armed=true;else if(minS<peak*.8&&rms>minS*1.4)armed=true;else if(rh.length>4&&rms>lo*1.5&&rms>thr())armed=true;else if(stable&&m!==lastAcc)armed=true;
+ const tg=target(),pc=m%12,same=hist.filter(x=>x>0&&x%12===pc).length;
+ /* the expected note needs 2 of 3 frames; a wrong note needs 3 of 3, so noise is not punished as a mistake */
+ let stable=m>0&&same>=(tg<0||pc===tg?2:3);
+ if(!armed&&now-accT>160){
+  const old=oh.filter(([tt])=>now-tt>40&&now-tt<130).map(x=>x[1]),base=old.length?Math.min(...old):r;
+  const onset=r>base*2&&rms>thr();
+  if(m<0&&rms<thr()*1.2)armed=true;else if(onset){armed=true;onPk=r;onT=now}else if(stable&&pc!==lastAcc%12)armed=true;
   if(armed)hist=[m]}
+ if(now-accT<120)accPk=Math.max(accPk,r);
+ /* a click or knock is short: if the level falls back right after the onset, it was not a key press */
+ if(armed&&onPk){onPk=Math.max(onPk,r);if(r<onPk*.4){armed=false;onPk=0}
+  /* right after a new press the analysis window still holds the previous note: wait until it is filled with the new one */
+  else if(now-onT<60){hist=[];stable=false}}
  if(stable){$('#heard0').textContent=nn(m);$('#heard1').textContent=nn(m)}
- if(armed&&stable){armed=false;accT=performance.now();rh=[rms];peak=rms;minS=rms;lastAcc=m;onNote(m)}
+ /* the Casio has no touch response, so pressing the same key again is about as loud as last time; a weaker repeat is the old note's tail */
+ /* the same key again: not sooner than 300 ms (a child repeats slower; a Casio attack can wobble), and about as loud as last time,
+    because Casio keys have no touch response and a weaker repeat is the old note's tail */
+ if(pc===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*.6))stable=false;
+ if(armed&&stable){armed=false;onPk=0;accPk=r;accT=performance.now();lastAcc=m;onNote(m)}
  requestAnimationFrame(loop)}
 function paintMic(){$('#pmic').classList.toggle('off',!micOn);$('#micbtn').textContent=micOn?t('micon'):t('mic');$('#ms').textContent=micOn?t('onMic'):t('noMic')}
 
 /* ---------- home ---------- */
 function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
- $('#senl').textContent=t('sens');$('#foot').textContent=t('foot')+' · v7';if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
+ $('#senl').textContent=t('sens');$('#tapb').textContent=t('tap');if(!rec)$('#recb').textContent=t('rec');$('#sendb').textContent=t('send');$('#foot').textContent=t('foot')+' · v8';if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
  $('#list').innerHTML=LES.map((l,i)=>{const s=stars[i]||0,first=midi(l.ph[0][0].split(' ')[0]);
   return `<button class="les${l.xm?' xm':''}" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)open(+b.dataset.i)});
@@ -230,7 +260,7 @@ function flash(m,cls){const k=document.querySelector(`#kb [data-m="${m}"]`)||[..
 
 /* ---------- play ---------- */
 let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[];
-function open(i){if(!micOn)startMic();cur=i;const l=LES[i];notes=[];nph=l.ph.length;
+function open(i){if(!micOn)startMic();wake();cur=i;const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
   notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
  idx=0;wrong=0;document.body.classList.toggle('xmas',!!l.xm);if(l.xm)buildTree();$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
@@ -291,6 +321,30 @@ function buildTree(){let g=`<rect x="66" y="150" width="18" height="20" rx="3" f
  $('#tree').innerHTML=g}
 function lightTree(){document.querySelectorAll('#tree .lt').forEach((c,i)=>{const on=i<idx;c.classList.toggle('on',on);c.setAttribute('fill',on?c.style.color:'#3a4466')});
  $('#tree .top').classList.toggle('lit',idx>=notes.length)}
+
+/* ---------- diagnostics: tap the version line on the home screen ---------- */
+let dbgOn=false,dbgT=0,recFile=null;
+$('#foot').onclick=()=>{dbgOn=!dbgOn;$('#dbg').classList.toggle('on',dbgOn)};
+function paintDbg(f){const now=performance.now();if(now-dbgT<150)return;dbgT=now;
+ const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;
+ $('#dbgt').textContent=`audio: ${ac.state}, ${ac.sampleRate} Hz\nlevel ${rms.toFixed(5)}  noise ${floor.toFixed(5)}  threshold ${thr().toFixed(5)}  (${(rms/floor).toFixed(1)}× noise)\nclarity ${clar.toFixed(2)}  pitch ${f>0?f.toFixed(1)+' Hz':'–'}  note ${m>0?nn(m)+(Math.floor(m/12)-1):'–'}  sensitivity ${sens}`}
+/* records exactly what the app hears (after iOS processing) as a WAV the parent can send for tuning */
+$('#recb').onclick=()=>{if(!micOn||rec)return;const sr=ac.sampleRate,ch=[];let n=0;
+ const sp=ac.createScriptProcessor(4096,1,1),g=ac.createGain();g.gain.value=0;src.connect(sp);sp.connect(g);g.connect(ac.destination);rec=sp;$('#sendb').style.display='none';
+ sp.onaudioprocess=e=>{if(rec!==sp)return;ch.push(new Float32Array(e.inputBuffer.getChannelData(0)));n+=4096;$('#recb').textContent=t('recing').replace('{n}',Math.ceil(15-n/sr));
+  if(n>=sr*15){rec=null;try{src.disconnect(sp)}catch(x){}sp.disconnect();recFile=wav(ch,sr);$('#recb').textContent=t('rec');$('#sendb').style.display=''}}};
+function wav(ch,sr){const len=ch.reduce((a,c)=>a+c.length,0),b=new DataView(new ArrayBuffer(44+len*2));
+ const w=(o,x)=>{for(let i=0;i<x.length;i++)b.setUint8(o+i,x.charCodeAt(i))};
+ w(0,'RIFF');b.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);
+ b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,len*2,true);
+ let o=44;ch.forEach(c=>{for(let i=0;i<c.length;i++){b.setInt16(o,Math.max(-1,Math.min(1,c[i]))*32767,true);o+=2}});
+ return new File([b],`klavircek-${new Date().toISOString().slice(0,19).replace(/:/g,'')}.wav`,{type:'audio/wav'})}
+$('#sendb').onclick=()=>{if(!recFile)return;
+ if(navigator.canShare&&navigator.canShare({files:[recFile]}))navigator.share({files:[recFile]}).catch(()=>{});
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(recFile);a.download=recFile.name;a.click()}};
+/* keep the iPad screen awake during a lesson */
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#play').style.display==='block')wake()});
 document.addEventListener('touchend',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})},{passive:true});
 home();
 }
