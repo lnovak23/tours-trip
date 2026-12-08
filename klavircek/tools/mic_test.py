@@ -1,7 +1,8 @@
 """Play a WAV into the app as a fake microphone and list the accepted notes.
 Usage: python3 mic_test.py file.wav [lesson_index=5] [seconds=16]
-Needs: pip install playwright && playwright install chromium"""
-import sys, pathlib
+Needs: pip install playwright && playwright install chromium
+(or set CHROMIUM=/path/to/chrome to use an installed browser)"""
+import os, sys, pathlib
 from playwright.sync_api import sync_playwright
 
 wav = str(pathlib.Path(sys.argv[1]).resolve())
@@ -14,7 +15,7 @@ html = app.read_text(encoding="utf-8").replace(
 dbg = pathlib.Path("/tmp/klavircek_debug.html"); dbg.write_text(html, encoding="utf-8")
 
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+    b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
                                 f"--use-file-for-fake-audio-capture={wav}"])
     pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(dbg.as_uri()); pg.wait_for_timeout(300)
