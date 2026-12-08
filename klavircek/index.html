@@ -180,9 +180,9 @@ const T={
   logH:['Day','Minutes','Lessons finished','Wrong notes'],logNone:'No practice recorded yet.',
   rShort:'🐢 Hold the previous note a bit longer.',rLong:'🐇 A bit faster.',grace:'Move your hand first: thumb on {x}.',
   help:'<p><b>Cable instead of the microphone.</b> From the Casio PHONES/OUTPUT jack into the iPad: a USB-C iPad needs a USB-C to 3.5 mm adapter with mic input and a 3.5 mm TRS to TRRS cable. The iPad switches to that input by itself. Note: the Casio speakers turn off, so this is a fallback if the microphone fails.</p><p><b>Guided Access.</b> Settings → Accessibility → Guided Access: turn it on and set a passcode. In Klavirček triple-click the top (or Home) button and tap Start. The child cannot leave the app. To end: triple-click again and enter the passcode.</p><p><b>Updates.</b> When a new version is available a green button appears at the top. If not, delete the icon and add the app again from Safari.</p>'},};
-const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night','3>E 4 3 1 3 4 3 1','Sveta noč, blažena noč'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright','5>G 5 3 4 4 1','vse že spi, le še bdi'],
- ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child','3>E 3 5 4 3 2 3 2 1'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild','3 3 5 4 3 2 3 2 1'],
- ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace','3>B 3 5 3 1 2 4'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace','4>G 1 3>C 5 4 2 1']];
+const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night','3>E 4 3 1 3 4 3 1','Sveta noč, blažena noč'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright','5>G 5 3 4 4 1','vse že spi, je polnoč'],
+ ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child','3>E 3 5 4 3 2 3 2 1','Le devica z Jožefom tam'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild','3 3 5 4 3 2 3 2 1','v hlevcu varje detece nam'],
+ ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace','3>B 3 5 3 1 2 4','Spavaj dete sladko'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace','4>G 1 3>C 5 4 2 1','spavaj dete sladko']];
 const JB=[['E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4','2 2 4 2 2 4 2 2 3 1 8 2 2 3 1 2 2 2 2 2 2 2 2 4 4','Jingle bells, jingle bells, jingle all the way'],
  ['E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4','2 2 4 2 2 4 2 2 3 1 8 2 2 3 1 2 2 2 2 2 2 2 2 8','Oh what fun it is to ride in a one-horse open sleigh']];
 const LES=[
@@ -197,7 +197,7 @@ const LES=[
  {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'},
  {xm:1,f:1,sl:'Jingle Bells: 1. del',en:'Jingle Bells: part 1',ph:JB.slice(0,1),tsl:'Palec na C, roka ostane na mestu. Veliko ponovljenih E.',ten:'Thumb on C, the hand stays in place. Lots of repeated Es.'},
  {xm:1,f:1,sl:'Jingle Bells: cela',en:'Jingle Bells: whole',ph:JB,tsl:'Drugi del se konča na C.',ten:'The second part ends on C.'}];
-const VER=9;
+const VER=10;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][m%12];

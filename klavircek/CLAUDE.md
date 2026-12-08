@@ -26,7 +26,7 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 - Slovenian is the default (note names C D E F G A H), English toggle.
 - Only the pitch class is checked, not the octave.
 - Jingle Bells (`JB`, right hand in C position, lessons 10 and 11). The eighth notes of bar 6 are simplified to quarters, so no same-note repeat is faster than 300 ms.
-- Silent Night phrases have an optional 5th field: the Slovenian lyric (Jakob Aljaž, public domain). Only the first two lines are filled in; the rest fall back to "Del a od b".
+- Silent Night phrases have an optional 5th field: the Slovenian lyric (Jakob Aljaž, public domain). First stanza filled in (source: svobodnaslovenija.com.ar).
 - Free play "Kaj slišiš?" (`free`), calibration (`calibrate`, runs once on the first tap of the home mic button), practice log (`pk-log`, last 60 days), rhythm hints (`pk-rhy`, never counted as mistakes), grace period after a hand move (2.5 s) and at the first note (1.5 s).
 - Parent panel: tap "za starše" in the footer (log, sensitivity, rhythm toggle, help for cable and Guided Access, diagnostics).
 - Update check: on start and when the app comes back to the front it fetches index.html and compares `const VER`; a green button reloads with `?v=N`.
