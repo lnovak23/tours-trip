@@ -18,7 +18,7 @@ parts=[np.zeros(SR*2)]+[note(m) for m in SEQ]+[np.zeros(SR*3)]
 y=np.concatenate(parts)
 # small room reverb
 ir=np.exp(-np.arange(int(SR*0.25))/SR*25)*rng.normal(0,1,int(SR*0.25)); ir[0]=1; ir/=np.abs(ir).sum()/3
-y=np.convolve(y,ir)[:len(y)]
+L=len(y)+len(ir); y=np.fft.irfft(np.fft.rfft(y,L)*np.fft.rfft(ir,L),L)[:len(y)]  # fast convolution
 # noise: pink-ish + hum + occasional clicks
 w=rng.normal(0,1,len(y)); b=np.fft.rfft(w); fr=np.fft.rfftfreq(len(y),1/SR); b/=np.sqrt(np.maximum(fr,20)); pink=np.fft.irfft(b,len(y)); pink/=pink.std()
 t=np.arange(len(y))/SR; hum=0.15*np.sin(2*np.pi*100*t)+0.08*np.sin(2*np.pi*50*t)

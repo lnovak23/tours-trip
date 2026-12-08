@@ -88,7 +88,13 @@ body.xmas .xmsg{display:block}
 .les.xm b{background:#d7263d!important}
 #tap{z-index:20}#tap button{font-size:26px;padding:28px 34px;border-radius:28px;max-width:420px}
 .dbg{display:none;background:var(--card);border-radius:18px;padding:12px 14px;margin-top:14px;font-size:14px}.dbg.on{display:block}.dbg pre{margin:0 0 10px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}.dbg button{margin-right:8px}
-#foot{cursor:pointer}
+#foot{cursor:pointer}#foot u{color:var(--acc);text-decoration:none;font-weight:600}
+.upd{display:none;width:100%;margin-bottom:14px;background:#3bb273;color:#fff}
+.dbg h3{margin:14px 0 6px;font-size:17px}.dbg h3:first-child{margin-top:0}.dbg p{margin:4px 0}.dbg table{border-collapse:collapse;width:100%;font-size:14px}.dbg td,.dbg th{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid light-dark(#e9e3c9,#34345a)}
+.dbg label{display:flex;gap:8px;align-items:center;margin:6px 0}
+#cal div{display:grid;gap:14px}#cal .meter{flex:none;height:18px;width:100%}
+.rh{display:block;min-height:22px;color:var(--mut);font-size:16px;text-align:center}
+body.free #play .prog,body.free #staff,body.free #hand,body.free #listen,body.free #again,body.free #lyric,body.free #tree{display:none!important}
 @media(prefers-reduced-motion:reduce){#snow i{animation:none;display:none}}
 </style>
 </head>
@@ -100,16 +106,24 @@ body.xmas .xmsg{display:block}
     <button id="lang">English</button>
   </header>
   <div class="wrap">
+    <button class="upd" id="upd"></button>
     <div class="mic">
       <button class="pri" id="micbtn"></button>
       <div class="meter"><i id="lvl"></i></div>
       <div class="heard" id="heard0">–</div>
-      <label><span id="senl"></span><input type="range" id="sens" min="1" max="10" step="1"></label>
+      <button id="calb"></button><button id="freeb"></button>
       <small id="mictxt"></small>
     </div>
     <div class="list" id="list"></div>
     <p class="note" id="foot"></p>
-    <div class="dbg" id="dbg"><pre id="dbgt"></pre><button id="recb"></button><button class="pri" id="sendb" style="display:none"></button></div>
+    <div class="dbg" id="dbg">
+      <h3 id="hlog"></h3><div id="log"></div>
+      <h3 id="hset"></h3>
+      <label><span id="senl"></span><input type="range" id="sens" min="1" max="10" step="1"><b id="sensv"></b></label>
+      <label><input type="checkbox" id="rhy"><span id="rhyl"></span></label>
+      <h3 id="hhelp"></h3><div id="help"></div>
+      <h3 id="hdiag"></h3><pre id="dbgt"></pre><button id="recb"></button><button class="pri" id="sendb" style="display:none"></button>
+    </div>
   </div>
 </section>
 
@@ -119,10 +133,12 @@ body.xmas .xmsg{display:block}
   <p class="lyric" id="lyric"></p>
   <svg class="staff" id="staff" viewBox="0 0 640 160" preserveAspectRatio="xMidYMid meet"></svg>
   <div class="mid"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big">C</div><div class="say" id="say"></div><svg id="hand" viewBox="-18 0 188 178" role="img" aria-label="desna roka: prsti 1 do 5"></svg></div>
+  <span class="rh" id="rh"></span>
   <div class="kb" id="kb"></div>
   <div class="ctrl"><button id="listen"></button><button id="again"></button><span class="ms" id="ms"></span></div>
 </section>
 
+<div class="ov" id="cal"><div><p id="calt"></p><div class="meter"><i id="lvl3"></i></div><b class="heard" id="heard2">–</b><button id="calx"></button></div></div>
 <div class="ov" id="tap"><button class="pri" id="tapb"></button></div>
 <div class="ov" id="ov"><div><p class="xmsg" id="xmsg"></p><div class="st" id="ovst"></div><p id="ovtx"></p><div class="ctrl"><button id="ovagain"></button><button class="pri" id="ovnext"></button></div></div></div>
 
@@ -144,17 +160,31 @@ const T={
   foot:'Imena not: C D E F G A H. Barve not lahko ponoviš z nalepkami na pravi klaviaturi.',
   listen:'▶ Poslušaj',again:'↺ Od začetka',play:'Zaigraj',finger:'prst',wrong:'To je bil {x}. Poišči {y}.',
   good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',miss:'Napačnih not: {n}',next:'Naprej',more:'Še enkrat',part:'Del {a} od {b}',
-  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',shift:'✋ Premakni roko: palec na {x}',xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam… {n} s',send:'📤 Pošlji posnetek'},
+  noMic:'🎤 izklopljen: tapkaj po tipkah',onMic:'🎤 posluša',shift:'✋ Premakni roko: palec na {x}',xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam… {n} s',send:'📤 Pošlji posnetek',
+  upd:'🔄 Nova verzija v{n}: tapni za posodobitev',cal:'🎚 Nastavi mikrofon',free:'🎹 Kaj slišiš?',freeT:'Kaj slišiš?',freeSay:'Zaigraj katerokoli tipko.',heard:'Slišim',
+  cal1:'Bodi čisto tiho …',cal2:'Zdaj zaigraj katerokoli tipko na klaviaturi.',cal3:'Odlično, slišim {x}! Mikrofon je nastavljen.',cal4:'Ne slišim tipke. Povečaj glasnost klaviature ali približaj iPad in poskusi znova.',calOk:'V redu',calNo:'Zapri',
+  parent:'za starše ⚙',hlog:'Dnevnik vaje',hset:'Nastavitve',hhelp:'Pomoč',hdiag:'Diagnostika',rhy:'Namigi za ritem (drži dlje, malo hitreje)',
+  logH:['Dan','Minut','Dokončane lekcije','Napake'],logNone:'Še ni zapisane vaje.',
+  rShort:'🐢 Prejšnjo noto drži malo dlje.',rLong:'🐇 Malo hitreje.',grace:'Najprej premakni roko: palec na {x}.',
+  help:'<p><b>Kabel namesto mikrofona.</b> Iz vtičnice PHONES/OUTPUT na Casiu v iPad: iPad z USB-C potrebuje adapter USB-C na 3,5 mm z mikrofonskim vhodom in kabel 3,5 mm TRS na TRRS. iPad sam preklopi na ta vhod. Pozor: zvočniki Casia se takrat izklopijo, zato je to rezerva, če mikrofon ne dela.</p><p><b>Dostop z vodenjem (Guided Access).</b> Nastavitve → Dostopnost → Dostop z vodenjem: vklopi in nastavi kodo. V Klavirčku trikrat pritisni zgornji (ali domači) gumb in tapni Začni. Otrok tako ne more zapustiti aplikacije. Konec: spet trikrat pritisni in vnesi kodo.</p><p><b>Posodobitev.</b> Ko je na voljo nova verzija, se na vrhu prikaže zelen gumb. Če ga ni, izbriši ikono in dodaj aplikacijo znova iz Safarija.</p>'},
  en:{sub:'Play on the real keyboard. The tablet listens and shows the next key.',mic:'Turn on microphone',micon:'Microphone is listening',sens:'Sensitivity',
   mtx:'Play any key: its name should appear here. If not, raise sensitivity or the keyboard volume.',
   blocked:'The microphone is not allowed. In Safari tap aA in the address bar, choose Website Settings, allow the microphone and reload.',
   foot:'Note names: C D E F G A B. You can copy the note colours onto the real keyboard with stickers.',
   listen:'▶ Listen',again:'↺ Restart',play:'Play',finger:'finger',wrong:'That was {x}. Find {y}.',
   good:['Great!','Super!','Well done!','Yes!'],done:'Song finished!',miss:'Wrong notes: {n}',next:'Next',more:'Again',part:'Part {a} of {b}',
-  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',shift:'✋ Move your hand: thumb on {x}',xmas:'🎄 Merry Christmas! 🎄',tap:'👆 Tap here to start listening',rec:'● Record 15 s',recing:'Recording… {n} s',send:'📤 Send recording'}};
-const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night','3>E 4 3 1 3 4 3 1'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright','5>G 5 3 4 4 1'],
+  noMic:'🎤 off: tap the keys',onMic:'🎤 listening',shift:'✋ Move your hand: thumb on {x}',xmas:'🎄 Merry Christmas! 🎄',tap:'👆 Tap here to start listening',rec:'● Record 15 s',recing:'Recording… {n} s',send:'📤 Send recording',
+  upd:'🔄 New version v{n}: tap to update',cal:'🎚 Set up microphone',free:'🎹 What do you hear?',freeT:'What do you hear?',freeSay:'Play any key.',heard:'I hear',
+  cal1:'Stay completely quiet …',cal2:'Now play any key on the keyboard.',cal3:'Great, I hear {x}! The microphone is set up.',cal4:'I cannot hear a key. Turn the keyboard up or move the iPad closer and try again.',calOk:'OK',calNo:'Close',
+  parent:'for parents ⚙',hlog:'Practice log',hset:'Settings',hhelp:'Help',hdiag:'Diagnostics',rhy:'Rhythm hints (hold longer, a bit faster)',
+  logH:['Day','Minutes','Lessons finished','Wrong notes'],logNone:'No practice recorded yet.',
+  rShort:'🐢 Hold the previous note a bit longer.',rLong:'🐇 A bit faster.',grace:'Move your hand first: thumb on {x}.',
+  help:'<p><b>Cable instead of the microphone.</b> From the Casio PHONES/OUTPUT jack into the iPad: a USB-C iPad needs a USB-C to 3.5 mm adapter with mic input and a 3.5 mm TRS to TRRS cable. The iPad switches to that input by itself. Note: the Casio speakers turn off, so this is a fallback if the microphone fails.</p><p><b>Guided Access.</b> Settings → Accessibility → Guided Access: turn it on and set a passcode. In Klavirček triple-click the top (or Home) button and tap Start. The child cannot leave the app. To end: triple-click again and enter the passcode.</p><p><b>Updates.</b> When a new version is available a green button appears at the top. If not, delete the icon and add the app again from Safari.</p>'},};
+const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night','3>E 4 3 1 3 4 3 1','Sveta noč, blažena noč'],['D5 D5 B4 C5 C5 G4','4 2 6 4 2 6','All is calm, all is bright','5>G 5 3 4 4 1','vse že spi, le še bdi'],
  ['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Round yon virgin mother and child','3>E 3 5 4 3 2 3 2 1'],['A4 A4 C5 B4 A4 G4 A4 G4 E4','4 2 3 1 2 3 1 2 6','Holy infant so tender and mild','3 3 5 4 3 2 3 2 1'],
  ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace','3>B 3 5 3 1 2 4'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace','4>G 1 3>C 5 4 2 1']];
+const JB=[['E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4','2 2 4 2 2 4 2 2 3 1 8 2 2 3 1 2 2 2 2 2 2 2 2 4 4','Jingle bells, jingle bells, jingle all the way'],
+ ['E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4','2 2 4 2 2 4 2 2 3 1 8 2 2 3 1 2 2 2 2 2 2 2 2 8','Oh what fun it is to ride in a one-horse open sleigh']];
 const LES=[
  {sl:'Najdi srednji C',en:'Find middle C',f:1,ph:[['C4 C4 C4 C4','4 4 4 4','']],tsl:'Bela tipka levo od dveh črnih, na sredini. Palec (1).',ten:'White key left of the two black keys, in the middle. Thumb (1).'},
  {sl:'C, D in E',en:'C, D and E',f:1,ph:[['C4 D4 E4 E4 D4 C4 C4 D4 E4 D4 C4','2 2 4 2 2 4 2 2 2 2 4','']],tsl:'Palec na C, kazalec na D, sredinec na E.',ten:'Thumb on C, pointer on D, middle finger on E.'},
@@ -164,7 +194,10 @@ const LES=[
  {xm:1,sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Pazi na številko prsta: palec je 1, mezinec 5.',ten:'Watch the finger number: thumb is 1, little finger is 5.'},
  {xm:1,sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija dvakrat. Roka je razprta: palec na E, kazalec na G.',ten:'The same tune twice. Spread hand: thumb on E, pointer on G.'},
  {xm:1,sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Dvakrat premakneš roko. Konec gre navzdol do C.',ten:'You move your hand twice. The ending walks down to C.'},
- {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
+ {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'},
+ {xm:1,f:1,sl:'Jingle Bells: 1. del',en:'Jingle Bells: part 1',ph:JB.slice(0,1),tsl:'Palec na C, roka ostane na mestu. Veliko ponovljenih E.',ten:'Thumb on C, the hand stays in place. Lots of repeated Es.'},
+ {xm:1,f:1,sl:'Jingle Bells: cela',en:'Jingle Bells: whole',ph:JB,tsl:'Drugi del se konča na C.',ten:'The second part ends on C.'}];
+const VER=9;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][m%12];
@@ -190,7 +223,7 @@ function detect(b,sr){const n=b.length;let s2=0,mean=0;for(let i=0;i<n;i++)mean+
  const peaks=[];let t=1;while(t<maxLag&&nsdf[t]>0)t++;
  for(;t<maxLag;t++){if(nsdf[t]>0){let pk=t;while(t<maxLag&&nsdf[t]>0){if(nsdf[t]>nsdf[pk])pk=t;t++}if(pk>=minLag)peaks.push(pk)}}
  if(!peaks.length)return -1;let best=0;peaks.forEach(p=>{if(nsdf[p]>best)best=nsdf[p]});
- const p=peaks.find(q=>nsdf[q]>=best*.88);clar=nsdf[p];if(clar<.55)return -1;
+ const p=peaks.find(q=>nsdf[q]>=best*.88);clar=nsdf[p];if(clar<.45)return -1;
  const x1=nsdf[p-1],x2=nsdf[p],x3=nsdf[p+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;return sr/(a?p-bb/(2*a):p)}
 /* iOS: the AudioContext is made after the stream is granted (an earlier one can deliver silence).
    If it then stays suspended or silent, a big button asks for one tap, which rebuilds it inside a user gesture. */
@@ -210,12 +243,15 @@ function target(){return $('#play').style.display==='block'&&notes[idx]?notes[id
 function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
  an.getFloatTimeDomainData(buf);const now=performance.now(),f=detect(buf,ac.sampleRate);freq=f;
  if(ac.state==='running'&&rms>0)zeroT=now;needTap(now-zeroT>1500);
- const lw=Math.min(100,Math.max(0,Math.log(rms/floor)/Math.log(30))*100)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;
+ const lw=Math.min(100,Math.max(0,Math.log(rms/floor)/Math.log(30))*100)+'%';$('#lvl').style.width=lw;$('#lvl2').style.width=lw;$('#lvl3').style.width=lw;
  if(dbgOn)paintDbg(f);
  const r=shortRms();oh.push([now,r]);while(oh.length&&now-oh[0][0]>150)oh.shift();
  if(now<quietUntil){hist=[];armed=false;lastAcc=-1;requestAnimationFrame(loop);return}
- const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;hist.push(m);if(hist.length>3)hist.shift();
- const tg=target(),pc=m%12,same=hist.filter(x=>x>0&&x%12===pc).length;
+ const tg=target();let m=f>0?Math.round(69+12*Math.log2(f/440)):-1;
+ /* clarity 0.45 to 0.55 counts only for the note the lesson expects; anything else needs 0.55 as before */
+ if(m>0&&clar<.55&&m%12!==tg)m=-1;
+ hist.push(m);if(hist.length>3)hist.shift();
+ const pc=m%12,same=hist.filter(x=>x>0&&x%12===pc).length;
  /* the expected note needs 2 of 3 frames; a wrong note needs 3 of 3, so noise is not punished as a mistake */
  let stable=m>0&&same>=(tg<0||pc===tg?2:3);
  if(!armed&&now-accT>160){
@@ -228,7 +264,8 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
  if(armed&&onPk){onPk=Math.max(onPk,r);if(r<onPk*.4){armed=false;onPk=0}
   /* right after a new press the analysis window still holds the previous note: wait until it is filled with the new one */
   else if(now-onT<60){hist=[];stable=false}}
- if(stable){$('#heard0').textContent=nn(m);$('#heard1').textContent=nn(m)}
+ if(stable){$('#heard0').textContent=nn(m);$('#heard1').textContent=nn(m);$('#heard2').textContent=nn(m)}
+ if(cal)calStep(m,stable,now);
  /* the Casio has no touch response, so pressing the same key again is about as loud as last time; a weaker repeat is the old note's tail */
  /* the same key again: not sooner than 300 ms (a child repeats slower; a Casio attack can wobble), and about as loud as last time,
     because Casio keys have no touch response and a weaker repeat is the old note's tail */
@@ -239,13 +276,13 @@ function paintMic(){$('#pmic').classList.toggle('off',!micOn);$('#micbtn').textC
 
 /* ---------- home ---------- */
 function home(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#lang').textContent=lang==='sl'?'English':'Slovensko';
- $('#senl').textContent=t('sens');$('#tapb').textContent=t('tap');if(!rec)$('#recb').textContent=t('rec');$('#sendb').textContent=t('send');$('#foot').textContent=t('foot')+' · v8';if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
+ $('#senl').textContent=t('sens');$('#tapb').textContent=t('tap');if(!rec)$('#recb').textContent=t('rec');$('#sendb').textContent=t('send');$('#foot').innerHTML=`${t('foot')} · v${VER} · <u>${t('parent')}</u>`;$('#calb').textContent=t('cal');$('#freeb').textContent=t('free');paintParent();if(!$('#mictxt').textContent||!micOn)$('#mictxt').textContent=t('mtx');paintMic();
  $('#list').innerHTML=LES.map((l,i)=>{const s=stars[i]||0,first=midi(l.ph[0][0].split(' ')[0]);
   return `<button class="les${l.xm?' xm':''}" data-i="${i}"><b style="background:${COL[first%12]}">${i+1}</b><div><span>${l[lang]}</span>${lang==='sl'?l.tsl:l.ten}<br><em>${'★'.repeat(s)}${'☆'.repeat(3-s)}</em></div></button>`}).join('')}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.les');if(b)open(+b.dataset.i)});
 $('#lang').onclick=()=>{lang=lang==='sl'?'en':'sl';save('pk-lang',lang);home()};
-$('#micbtn').onclick=startMic;$('#pmic').onclick=startMic;
-$('#sens').value=sens;$('#sens').oninput=e=>{sens=+e.target.value;save('pk-sens',sens)};
+$('#micbtn').onclick=async()=>{await startMic();if(micOn&&!load('pk-cal',0))calibrate()};$('#pmic').onclick=startMic;
+$('#sens').value=sens;$('#sens').oninput=e=>{sens=+e.target.value;save('pk-sens',sens);$('#sensv').textContent=sens};
 
 /* ---------- keyboard ---------- */
 const WH=[];for(let o=4;o<=5;o++)for(const L of 'CDEFGAB')WH.push(L+o);WH.push('C6');
@@ -260,9 +297,9 @@ function flash(m,cls){const k=document.querySelector(`#kb [data-m="${m}"]`)||[..
 
 /* ---------- play ---------- */
 let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[];
-function open(i){if(!micOn)startMic();wake();cur=i;const l=LES[i];notes=[];nph=l.ph.length;
+function open(i){if(!micOn)startMic();wake();cur=i;free=false;document.body.classList.remove('free');lesT=Date.now();prevT=0;units=[];$('#rh').textContent='';const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
-  notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
+  notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],lys:p[4]||'',fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
  idx=0;wrong=0;document.body.classList.toggle('xmas',!!l.xm);if(l.xm)buildTree();$('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=l[lang];
  $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();draw();scrollTo(0,0)}
 function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%';
@@ -271,7 +308,7 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
   if(f){const b=document.createElement('span');b.className='fb';b.textContent=f;k.appendChild(b)}}
  const big=$('#big');big.textContent=nn(n.m);big.style.background=COL[n.m%12];
  drawHand(f);$('#say').innerHTML=`${n.sh?`<span class="shift">${t('shift').replace('{x}',nn(n.sh))}</span>`:''}${t('play')} <b>${nn(n.m)}</b>${f?` · ${t('finger')} <span class="fn">${f}</span>`:''}<small>${lang==='sl'?LES[cur].tsl:LES[cur].ten}</small>`;
- if(LES[cur].xm)lightTree();$('#lyric').textContent=lang==='en'&&n.ly?n.ly:(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
+ if(LES[cur].xm)lightTree();drawT=performance.now();$('#lyric').textContent=(lang==='en'?n.ly:n.lys)||(nph>1?t('part').replace('{a}',n.ph+1).replace('{b}',nph):'');
  staff()}
 function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+12);let g='';
  for(let s=2;s<=10;s+=2)g+=`<line x1="10" x2="630" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.4" opacity=".7"/>`;
@@ -287,19 +324,24 @@ function staff(){const y=s=>118-s*6,st=Math.max(0,idx-3),win=notes.slice(st,st+1
   if(n.sh)g+=`<text x="${x-8}" y="15" text-anchor="middle" font-size="12">✋</text>`;
   g+='</g>'});
  $('#staff').innerHTML=g}
-function onNote(m){if($('#play').style.display!=='block'||idx>=notes.length)return;const n=notes[idx];
- if(m%12===n.m%12){flash(m,'ok');idx++;const b=$('#big');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),150);
+function onNote(m){if($('#play').style.display!=='block')return;
+ if(free){flash(m,'ok');const b=$('#big');b.textContent=nn(m);b.style.background=COL[m%12]||'#5b5b78';b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),150);
+  $('#say').innerHTML=`${t('heard')} <b>${nn(m)}</b>`;return}
+ if(idx>=notes.length)return;const n=notes[idx],now=performance.now();
+ if(m%12===n.m%12){flash(m,'ok');rhythm(now);idx++;const b=$('#big');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),150);
   if(idx>=notes.length){draw();setTimeout(finish,400)}else draw()}
+ /* right after a hand move (or at the very first note) a wrong key is not counted: the hand is still travelling */
+ else if(n.sh&&now-drawT<2500||idx===0&&now-drawT<1500){flash(m,'bad');$('#say').innerHTML=t('grace').replace('{x}',`<b>${nn(n.sh||n.m)}</b>`)}
  else{wrong++;flash(m,'bad');$('#say').innerHTML=t('wrong').replace('{x}',`<b>${nn(m)}</b>`).replace('{y}',`<b>${nn(n.m)}</b>`)}}
-function finish(){const s=wrong<=2?3:wrong<=6?2:1;if(s>(stars[cur]||0)){stars[cur]=s;save('pk-stars',stars)}
+function finish(){addLog(true);const s=wrong<=2?3:wrong<=6?2:1;if(s>(stars[cur]||0)){stars[cur]=s;save('pk-stars',stars)}
  $('#xmsg').textContent=t('xmas');$('#ovst').textContent='★'.repeat(s)+'☆'.repeat(3-s);const g=t('good');$('#ovtx').textContent=`${g[Math.floor(Math.random()*g.length)]} ${t('done')} ${t('miss').replace('{n}',wrong)}`;
  $('#ovagain').textContent=t('more');$('#ovnext').textContent=t('next');$('#ovnext').style.display=cur<LES.length-1?'':'none';$('#ov').style.display='grid'}
 function stopListen(){timers.forEach(clearTimeout);timers=[]}
 $('#listen').onclick=()=>{stopListen();const n0=notes[idx]||notes[0],ph=n0.ph;let when=0;const q=.21;
  notes.forEach(n=>{if(n.ph!==ph)return;tone(n.m,when,n.d*q*1.1);const m=n.m;timers.push(setTimeout(()=>flash(m,'ok'),when*1000));when+=n.d*q})};
-$('#again').onclick=()=>{stopListen();idx=0;wrong=0;draw()};
-$('#back').onclick=()=>{stopListen();document.body.classList.remove('xmas');$('#play').style.display='none';$('#home').style.display='block';home()};
-$('#ovagain').onclick=()=>{$('#ov').style.display='none';open(cur)};
+$('#again').onclick=()=>{stopListen();idx=0;wrong=0;prevT=0;units=[];$('#rh').textContent='';draw()};
+$('#back').onclick=()=>{stopListen();if(!free&&idx<notes.length)addLog(false);free=false;document.body.classList.remove('free');document.body.classList.remove('xmas');$('#play').style.display='none';$('#home').style.display='block';home()};
+$('#ovagain').onclick=()=>{lesT=Date.now();$('#ov').style.display='none';open(cur)};
 $('#ovnext').onclick=()=>{$('#ov').style.display='none';open(cur+1)};
 /* ---------- hand diagram: which finger is which number ---------- */
 const FD=[[1,'translate(46 122) rotate(-52)',-13,-62,26,66,-38],[2,0,42,30,25,80,56],[3,0,70,14,25,96,40],[4,0,98,24,25,86,50],[5,0,126,48,22,62,72]];
@@ -324,7 +366,7 @@ function lightTree(){document.querySelectorAll('#tree .lt').forEach((c,i)=>{cons
 
 /* ---------- diagnostics: tap the version line on the home screen ---------- */
 let dbgOn=false,dbgT=0,recFile=null;
-$('#foot').onclick=()=>{dbgOn=!dbgOn;$('#dbg').classList.toggle('on',dbgOn)};
+$('#foot').onclick=()=>{dbgOn=!dbgOn;$('#dbg').classList.toggle('on',dbgOn);if(dbgOn)paintParent()};
 function paintDbg(f){const now=performance.now();if(now-dbgT<150)return;dbgT=now;
  const m=f>0?Math.round(69+12*Math.log2(f/440)):-1;
  $('#dbgt').textContent=`audio: ${ac.state}, ${ac.sampleRate} Hz\nlevel ${rms.toFixed(5)}  noise ${floor.toFixed(5)}  threshold ${thr().toFixed(5)}  (${(rms/floor).toFixed(1)}× noise)\nclarity ${clar.toFixed(2)}  pitch ${f>0?f.toFixed(1)+' Hz':'–'}  note ${m>0?nn(m)+(Math.floor(m/12)-1):'–'}  sensitivity ${sens}`}
@@ -342,11 +384,51 @@ function wav(ch,sr){const len=ch.reduce((a,c)=>a+c.length,0),b=new DataView(new 
 $('#sendb').onclick=()=>{if(!recFile)return;
  if(navigator.canShare&&navigator.canShare({files:[recFile]}))navigator.share({files:[recFile]}).catch(()=>{});
  else{const a=document.createElement('a');a.href=URL.createObjectURL(recFile);a.download=recFile.name;a.click()}};
+
+/* ---------- free play: shows whatever is heard ---------- */
+let free=false,lesT=0,drawT=0,prevT=0,units=[];
+$('#freeb').onclick=()=>{if(!micOn)startMic();wake();free=true;notes=[];idx=0;document.body.classList.remove('xmas');document.body.classList.add('free');
+ $('#home').style.display='none';$('#play').style.display='block';$('#pt').textContent=t('freeT');kbLabels();paintMic();
+ document.querySelectorAll('#kb .tgt').forEach(k=>k.classList.remove('tgt'));document.querySelectorAll('#kb .fb').forEach(b=>b.remove());
+ const b=$('#big');b.textContent='?';b.style.background='#5b5b78';$('#say').textContent=t('freeSay');$('#rh').textContent='';scrollTo(0,0)};
+/* ---------- rhythm hints: compares the time between correct notes with the written durations, never counts as a mistake ---------- */
+function rhythm(now){if(!load('pk-rhy',false)){prevT=now;return}
+ if(prevT&&idx>0){const d=notes[idx-1].d,u=(now-prevT)/d;
+  if(units.length>=3){const med=[...units].sort((a,b)=>a-b)[units.length>>1],r=u/med;
+   $('#rh').textContent=r<.55?t('rShort'):r>1.8?t('rLong'):''}
+  if(u>40&&u<1500){units.push(u);if(units.length>6)units.shift()}}
+ prevT=now}
+/* ---------- practice log for the parent (stays on this iPad) ---------- */
+function addLog(fin){const k=new Date().toISOString().slice(0,10),L=load('pk-log',{}),e=L[k]||{s:0,l:0,w:0};
+ e.s+=Math.min(1800,Math.max(0,(Date.now()-lesT)/1000));if(fin)e.l++;e.w+=wrong;L[k]=e;
+ Object.keys(L).sort().slice(0,-60).forEach(x=>delete L[x]);save('pk-log',L);lesT=Date.now()}
+function paintParent(){const L=load('pk-log',{}),ks=Object.keys(L).sort().reverse().slice(0,14),H=t('logH');
+ $('#log').innerHTML=ks.length?`<table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${ks.map(k=>`<tr><td>${new Date(k).toLocaleDateString(lang==='sl'?'sl-SI':'en-GB',{weekday:'short',day:'numeric',month:'numeric'})}</td><td>${Math.round(L[k].s/60)}</td><td>${L[k].l}</td><td>${L[k].w}</td></tr>`).join('')}</table>`:`<p>${t('logNone')}</p>`;
+ ['hlog','hset','hhelp','hdiag'].forEach(x=>$('#'+x).textContent=t(x));$('#rhyl').textContent=t('rhy');$('#help').innerHTML=t('help');
+ $('#rhy').checked=load('pk-rhy',false);$('#sensv').textContent=sens}
+$('#rhy').onchange=e=>save('pk-rhy',e.target.checked);
+/* ---------- calibration: 2 s of quiet, then one key; sets the sensitivity from the two levels ---------- */
+let cal=null;
+async function calibrate(){if(!micOn)await startMic();if(!micOn)return;
+ $('#heard2').textContent='–';cal={st:'q',t0:performance.now(),pk:0,n:0,m:-1};$('#calt').textContent=t('cal1');$('#calx').textContent=t('calNo');$('#heard2').textContent='–';$('#cal').style.display='grid'}
+function calStep(m,stable,now){if(cal.st==='q'){if(now-cal.t0>2000){cal.st='p';cal.q=floor;cal.t0=now;$('#calt').textContent=t('cal2')}return}
+ if(cal.st==='p'){if(stable){cal.pk=Math.max(cal.pk,rms);cal.m=m;if(++cal.n>=12)calDone(true)}else if(now-cal.t0>12000)calDone(false)}}
+function calDone(ok){const c=cal;cal=null;
+ if(!ok){$('#calt').textContent=t('cal4');$('#calx').textContent=t('calNo');return}
+ const th=Math.sqrt(c.q*c.pk),f=th/c.q;sens=Math.round(Math.min(10,Math.max(1,10-(f-1.3)/.35)));save('pk-sens',sens);save('pk-cal',1);
+ $('#sens').value=sens;$('#sensv').textContent=sens;$('#calt').textContent=t('cal3').replace('{x}',nn(c.m));$('#calx').textContent=t('calOk')}
+$('#calb').onclick=calibrate;$('#calx').onclick=()=>{cal=null;$('#cal').style.display='none'};
+/* ---------- update check: compares VER with the file on the server ---------- */
+let newV=0;
+function checkUpd(){if(!navigator.onLine)return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(x=>{
+ const v=+((x.match(/const VER=(\d+)/)||[])[1]||0);if(v>VER){newV=v;$('#upd').textContent=t('upd').replace('{n}',v);$('#upd').style.display='block'}}).catch(()=>{})}
+$('#upd').onclick=()=>location.replace(location.pathname+'?v='+newV);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
 /* keep the iPad screen awake during a lesson */
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#play').style.display==='block')wake()});
 document.addEventListener('touchend',()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})},{passive:true});
-home();
+home();checkUpd();
 }
 </script>
 </body>
