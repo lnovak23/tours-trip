@@ -1,0 +1,65 @@
+"""Plays the app by touch in headless Chromium and checks the lesson flow and that saved data survives.
+Covers: "Find middle C" from the start screen to the end, wrong key (no step, one mistake, direction hint),
+Silent Night hand move (shown one note early, hand moves), repeated note D D, the example phrase (does not move
+the lesson, a key tap stops it), free play, Next after the end, progress after reload, English note names,
+data saved by older versions (stars, log, sensitivity, rhythm, language).
+Usage: python3 ui_test.py   (CHROMIUM=/path/to/chrome to use an installed browser). Exit code 1 on a failure."""
+import os, sys, json, pathlib
+from playwright.sync_api import sync_playwright
+APP = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+fails = []
+def check(name, ok, info=''):
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f'  ({info})' if info and not ok else ''))
+    if not ok: fails.append(name)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
+    ctx = b.new_context(viewport={'width': 1180, 'height': 820}); pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    # data written by v10: must still be read
+    pg.goto(APP); pg.evaluate("""localStorage.clear();localStorage.setItem('pk-stars',JSON.stringify({5:2}));localStorage.setItem('pk-sens','7');
+      localStorage.setItem('pk-rhy','true');localStorage.setItem('pk-log',JSON.stringify({'2026-12-08':{s:600,l:2,w:3}}));localStorage.setItem('pk-lang','"sl"')""")
+    pg.reload(); pg.wait_for_timeout(300)
+    key = lambda m: pg.dispatch_event(f'#kb [data-m="{m}"]', 'pointerdown')
+    st = lambda: pg.evaluate("({idx:+document.querySelector('#pg').style.width.replace('%','')||0})")
+    txt = lambda s: pg.inner_text(s)
+    check('old stars shown', '★★☆' in txt('.les[data-i="5"]'))
+    pg.click('#foot'); check('old log shown', '10' in txt('#log') and '3' in txt('#log')); check('old sensitivity', txt('#sensv') == '7')
+    check('old rhythm setting', pg.is_checked('#rhy')); pg.click('#foot')
+    check('start screen leads to lesson 1', '1. Najdi srednji C' in txt('#hero') and pg.is_visible('.go'))
+    pg.click('.go'); pg.wait_for_timeout(300)
+    check('lesson 1 opens with the landmark hint', 'dve črni tipki' in txt('#hint'), txt('#hint'))
+    check('target key, thumb and note agree', txt('#bigl') == 'C' and txt('#bigf') == '1' and pg.locator('#kb .tgt').get_attribute('data-m') == '60' and 'palcem' in txt('#act'))
+    pg.wait_for_timeout(1600); key(62); pg.wait_for_timeout(100)
+    check('wrong key: no step, says which way', st()['idx'] == 0 and 'D' in txt('#fbk') and 'levo' in txt('#hint'), txt('#hint'))
+    key(60); pg.wait_for_timeout(100)
+    check('first right key: clear "I hear C"', 'Slišim C' in txt('#fbk') and st()['idx'] == 25, txt('#fbk'))
+    pg.click('#listen'); pg.wait_for_timeout(400); check('example phrase plays without moving the lesson', st()['idx'] == 25 and txt('#listen').startswith('■'))
+    key(60); pg.wait_for_timeout(100); check('a key tap stops the example and counts', st()['idx'] == 50 and txt('#listen').startswith('▶'))
+    key(60); pg.wait_for_timeout(350); key(60); pg.wait_for_timeout(900)
+    check('end screen with stars', pg.is_visible('#ov') and '★★★' in txt('#ovst'), txt('#ovst'))
+    pg.click('#ovnext'); pg.wait_for_timeout(300); check('Next opens lesson 2', '2. C, D in E' in txt('#pt'))
+    pg.reload(); pg.wait_for_timeout(300)
+    check('progress kept after reload', '★★★' in txt('.les[data-i="0"]') and '2. C, D in E' in txt('#hero'))
+    # Silent Night whole song: hand move shown one note early, then the hand moves
+    pg.click('.les[data-i="8"]'); pg.wait_for_timeout(300)
+    for m in [67, 69, 67, 64, 67, 69, 67]: key(m); pg.wait_for_timeout(120)
+    check('hand move announced one note early', 'palec na G' in txt('#hint') and pg.locator('#top .ghost').count() == 1, txt('#hint'))
+    thumb0 = pg.evaluate("document.querySelector('#hand line.fgf,#hand line.fgc').getAttribute('x2')")
+    key(64); pg.wait_for_timeout(900)
+    check('hand move shown on the move note', 'Premakni roko' in txt('#fbk') and txt('#bigl') == 'D' and txt('#bigf') == '5', txt('#fbk'))
+    thumb1 = pg.evaluate("document.querySelector('#hand line.fgf,#hand line.fgc').getAttribute('x2')")
+    check('drawn hand moved to G', thumb0 != thumb1, f'{thumb0} -> {thumb1}')
+    key(74); pg.wait_for_timeout(350); check('repeated D: first D counted', txt('#bigl') == 'D' and txt('#bigf') == '5')
+    key(74); pg.wait_for_timeout(350); check('repeated D: second D moves on to H', txt('#bigl') == 'H', txt('#bigl'))
+    pg.click('#back'); pg.click('#freeb'); pg.wait_for_timeout(200); key(64); pg.wait_for_timeout(100)
+    check('free play shows the note', txt('#bigl') == 'E' and 'Slišim E' in txt('#act'))
+    pg.click('#back'); pg.click('#lang'); pg.click('.les[data-i="2"]'); pg.wait_for_timeout(200)
+    for m in [60, 62, 64, 65, 67, 67, 65, 64, 62]: key(m); pg.wait_for_timeout(110)
+    check('English: H is called B, finger names', txt('#bigl') == 'C' and 'thumb' in txt('#act'))
+    pg.click('#back'); pg.click('.les[data-i="6"]'); pg.wait_for_timeout(200)
+    for m in [69,69,72]: key(m); pg.wait_for_timeout(120)
+    check('English note name B', txt('#bigl') == 'B', txt('#bigl'))
+    pg.click('#back')
+    check('no page errors', not errs, '; '.join(errs))
+    b.close()
+print('all passed' if not fails else f'{len(fails)} failed'); sys.exit(1 if fails else 0)

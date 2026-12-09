@@ -17,9 +17,17 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 - `tools/run_tests.py`: the regression suite; also runs in GitHub Actions (`.github/workflows/klavircek-tests.yml`) on every push touching `klavircek/`.
 - `tools/mic_test.py`: runs the app in headless Chromium with that WAV as a fake microphone and prints every note the app accepted.
 - `tools/screenshot.py`: screenshots the home screen and a lesson.
+- `tools/make_speech_wav.py`, `tools/speech_test.py`, `tools/run_speech_tests.py`: a parent talking next to the iPad (espeak-ng, Slovenian, four voices), with and without one key press, played into "Find middle C". Speech alone must not move the lesson or add a mistake; a press during or 0.3 s after speech must move it by exactly one. Pass a WAV clip of a real key press to test with a real Casio sound.
+- `tools/ui_test.py`: plays the app by touch (lesson 1 start to end, wrong key, hand move, repeated note, example phrase, free play, reload, English, data saved by older versions).
 
 ## How the app works
 
+- v11 redesign (Dec 2026), for a 7 to 8 year old who has never played: the start screen has one big "Start here / Next lesson" card with a picture of the keys and hand, a one-time parent card for the microphone, and the lessons as small tiles in three groups. The next lesson is the first without stars (`pk-last` remembers the last opened one).
+- Lesson screen, top to bottom, fixed layout: progress, lyric, staff, coach row (note card with finger badge, feedback line, action line "Play C with your thumb (1)", hint line, "I hear" circle), keyboard SVG E3 to G5 with the right hand drawn from above (thumb left, fingertips on the keys, current finger red), example and restart buttons.
+- Every coloured mark also has a shape or text: target key = thick ring + pill with the letter + finger number on the fingertip; right = ✓, wrong = ✕, example = ♪. Landmark: the black-key group that finds the note gets an amber outline (2 black keys for C D E, 3 for F G A H).
+- Support by lesson (`level`): 1 (lessons 1 to 3) landmarks and all key names; 2 (lessons 4, 5) landmarks at the first note, after a hand move and after a mistake; 3 (Christmas) key names only on the target and on C. A wrong note always brings the landmark back and says which way: "C is one key to the left".
+- Hand positions per note come from the fingering (`buildHands`); a hand move is announced one note early (dashed thumb "✋1" above the key it goes to), then the hand slides there (no slide with reduced motion).
+- Microphone off or denied: chip says "Play on the screen", the target ring pulses, the first hint says to tap the key with the arrow.
 - Lessons are in `LES`. Silent Night is `SN`: each phrase is `[notes, durations, lyric, fingering]`. A fingering token `3>E` means: before this note, move the hand so the thumb is on E, then play with finger 3.
 - Silent Night lessons (`xm:1`) use a Christmas theme: night sky, snow, a tree whose lights turn on note by note, star and "Vesel božič!" at the end.
 - The finger number is shown on the target key, above each note on the staff, and on a drawn right hand (finger 1 to 5) with the current finger in red.
@@ -36,12 +44,18 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 - `getUserMedia` with echoCancellation and noiseSuppression off, autoGainControl on. The AudioContext is created after the stream is granted (iOS Safari otherwise can deliver silence). If it then stays suspended or silent for 1.5 s, a big "Tapni tukaj" button rebuilds it inside a tap (`wire()`, `#tap`).
 - McLeod pitch method (`detect`) on the newest 2048 samples of a 4096-sample buffer. Clarity must be at least 0.55; the note the lesson expects is accepted from 0.45.
 - Level threshold follows the room's noise floor (`floor`, `track`, `thr`); the Sensitivity slider (1 to 10) scales it.
-- Accept: the expected note needs 2 of the last 3 frames; a wrong note needs 3 of 3 (so noise is rarely punished as a mistake).
+- Speech (v11): a voice was accepted as notes because any pitch with clarity 0.45 to 0.55 that matched the expected pitch class (any octave) counted after 2 frames; a talking parent finished "Find middle C" alone and added up to 37 wrong notes in the simulation. Now a note counts only when it is steady and in tune: pitch range within 15 cents, mean within 25 cents of a key, spectrum unchanged (correlation 0.9) for 110 ms (wrong notes 200 ms), at least 5 frames. Pitches below A3 (adult speech) are ignored.
+- Second path for the expected note only (`harmFrame`, `harmSteady`): its harmonics in the analyser spectrum (Blackman, 4096) must sit still (within 20 cents of each other, within 15 cents of the tuned pitch, not getting louder) for 110 ms, including the 1st or 2nd harmonic. This finds a key while someone talks over it. It is skipped when another note is clearly being played.
+- After a new press of the same key the measurement restarts 50 ms after the onset; a new, different note keeps its measurement (legato stays fast). When the lesson wants the same note again, an onset only counts if that note's own harmonics jump up 1.6x within 200 ms (`needH`), so a syllable over a held note is not a second press.
 - Re-arm after an accept (160 ms refractory): silence, an onset (level over the newest 1024 samples at least 2x its minimum 40 to 130 ms earlier), or a different pitch class. After an onset, pitch frames are ignored for 60 ms (the window still holds the old note); if the level falls back below 40% of the onset peak it was a click.
 - Same note again (D D, C C): at least 300 ms after the last accept and at least 60% as loud. The Casio SA-80 has no touch response, so a weaker repeat is the old note's tail.
 - Diagnostics: tap the version line on the home screen. Shows audio state, level, noise, threshold, clarity, pitch, and records 15 s of exactly what the app hears as a WAV (Send button uses the iPad share sheet).
 
-## Status (8 Dec 2026)
+## Status
+
+- 9 Dec 2026, v11: redesign and speech fix, tested by touch and simulation only (headless Chromium, real Casio clips from the Voice Memos recording, synthetic speech). Not yet tried on the real iPad.
+
+### 8 Dec 2026
 
 - v8 confirmed on the real iPad with the Casio (8 Dec 2026): the lesson advances one step per key press. v9 adds the improvements listed above. A real Voice Memos recording of the Casio at the iPad (kept in the project files, not in this public repo) is loud and clean: notes 20 to 100x above the room noise, fundamental present, in tune. Detection was never the reason the app did not advance; v7 double-counted almost every note on it (legato: the next press arrives while the analysis window still holds the previous note). v8 detects the white-key scale and the black keys from that recording once each.
 - Likely reason it did not advance on the iPad: audio not flowing in the app (suspended AudioContext, mic permission of the Home Screen app, or an old cached version). v8 makes this visible (tap button, diagnostics) and fixable.

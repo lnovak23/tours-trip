@@ -7,14 +7,18 @@ on:
 jobs:
   detect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install playwright numpy && python -m playwright install --with-deps chromium
+      - run: pip install playwright numpy && python -m playwright install --with-deps chromium && sudo apt-get install -y espeak-ng
       - name: Script syntax
         run: python -c "import re;s=open('klavircek/index.html',encoding='utf-8').read();open('/tmp/app.js','w').write(re.search(r'<script>(.*)</script>',s,re.S).group(1))" && node --check /tmp/app.js
       - name: Detection tests
         run: python klavircek/tools/run_tests.py
+      - name: Speech next to the keyboard
+        run: JOBS=2 python klavircek/tools/run_speech_tests.py
+      - name: Lesson flow by touch
+        run: python klavircek/tools/ui_test.py
