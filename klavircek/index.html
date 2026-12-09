@@ -90,7 +90,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .kbs .mcd{fill:var(--acc);pointer-events:none}
 #marks,#hand,#top,#fx{pointer-events:none}
 .pill rect{fill:#fff;stroke-width:5}.pill text{font:700 26px Fredoka,system-ui,sans-serif;fill:#1d2340;text-anchor:middle}
-.lm{fill:none;stroke:var(--amber);stroke-width:6;stroke-linejoin:round}
+.lm{fill:none;stroke:var(--amber);stroke-width:3.5;stroke-dasharray:9 7;stroke-linecap:round;opacity:.85}
 .ring{fill:none;stroke:#1d2340;stroke-width:5}
 .fg{stroke-linecap:round;fill:none}
 .fgo{stroke:var(--skin2)}.fgf{stroke:var(--skin)}.fgc{stroke:var(--acc)}
@@ -267,7 +267,7 @@ const LES=[
 const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=11;
+const VER=12;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -325,7 +325,14 @@ function harmFrame(now,tm){if(!db)db=new Float32Array(an.frequencyBinCount);an.g
   cands.push(hs)});
  hh.push({t:now,cands});while(hh.length>2&&now-hh[1].t>320)hh.shift();
  let e=0;cands[1].slice(0,4).forEach(h=>{if(h)e+=10**(h.l/20)});th.push([now,e]);while(th.length&&now-th[0][0]>400)th.shift()}
-let th=[],needH=0;
+let th=[],needH=0,accDb=null,curDb=null;
+/* energy of a note's harmonics 2 to 5 in a spectrum (dB array from the analyser). The fundamental is left out:
+   at low notes it is too close to the neighbouring key's to tell them apart. */
+function noteE(d,m){const hz=ac.sampleRate/an.fftSize,f0=440*2**((m-69)/12);let e=0;
+ for(let k=2;k<=5;k++){const b=f0*k/hz,lo=Math.round(b)-1,hi=Math.round(b)+1;if(hi>=d.length)break;let p=-200;for(let i=lo;i<=hi;i++)p=Math.max(p,d[i]);e+=10**(p/20)}return e}
+/* a different note may follow without a clear onset (legato), but only if it started after the last counted note:
+   its harmonics must be well above what they were then. A key held down together with the previous one, or a harmonic of a ringing note, does not count. */
+function newer(m){if(!accDb)return true;if(!curDb)curDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(curDb);return noteE(curDb,m)>2.5*noteE(accDb,m)}
 const thAt=(now,a,b)=>{const v=th.filter(([t])=>now-t>=a&&now-t<=b).map(x=>x[1]);return v.length?Math.min(...v):0};
 const thNow=()=>th.length?th[th.length-1][1]:0;
 function harmSteady(now,dur){if(!hh.length||now-hh[0].t<dur)return false;const w=hh.filter(f=>now-f.t<=dur);if(w.length<5)return false;
@@ -370,9 +377,11 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
  if(!stable&&tm>0&&!(m>0&&pc!==tg&&steady(now,110))&&harmSteady(now,110)){m=tm;stable=true}
  const pcx=m%12;
  if(!armed&&now-accT>160){
-  const old=oh.filter(([tt])=>now-tt>40&&now-tt<130).map(x=>x[1]),base=old.length?Math.min(...old):r;
-  const onset=r>base*2&&rms>thr(),samePc=!run.length||run[run.length-1].pc===lastAcc%12;
-  if(m<0&&rms<thr()*1.2){armed=true;run=[];hh=[];needH=0}else if(onset){const again=tg>=0&&tg===lastAcc%12;armed=true;onPk=r;onT=now;onSame=samePc||again;if(onSame){run=[];hh=[]}needH=again?Math.max(1e-9,thAt(now,40,160)):0}else if(stable&&pcx!==lastAcc%12)armed=true}
+  const old=oh.filter(([tt])=>now-tt>40&&now-tt<130).map(x=>x[1]),base=old.length?Math.min(...old):r,fs=oh.filter(([tt])=>now-tt>=20&&now-tt<=50).map(x=>x[1]),fast=fs.length?Math.min(...fs):0;
+  const samePc=!run.length||run[run.length-1].pc===lastAcc%12;
+  /* a new press of the same key is fast (the level jumps within 20 to 50 ms); a held note that swells and fades (beating strings) rises slowly */
+  const onset=r>base*2&&rms>thr()&&(!samePc||r>fast*1.8);
+  if(m<0&&rms<thr()*1.2){armed=true;run=[];hh=[];needH=0}else if(onset){const again=tg>=0&&tg===lastAcc%12;armed=true;onPk=r;onT=now;onSame=samePc||again;if(onSame){run=[];hh=[]}needH=again?Math.max(1e-9,thAt(now,40,160)):0}else if(stable&&pcx!==lastAcc%12&&newer(m))armed=true}
  if(now-accT<120)accPk=Math.max(accPk,r);
  /* a click or knock is short: if the level falls back right after the onset, it was not a key press */
  if(armed&&onPk){onPk=Math.max(onPk,r);if(r<onPk*.4){armed=false;onPk=0}
@@ -383,8 +392,9 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
   if(armed&&needH){if(thNow()>needH*1.6)needH=0;else if(now-onT>200){armed=false;onPk=0;needH=0}else stable=false}}
  if(cal)calStep(m,stable,now);
  /* the same key again: not sooner than 300 ms, and about as loud as last time, because Casio keys have no touch response and a weaker repeat is the old note's tail */
- if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*.6))stable=false;
- if(armed&&stable){armed=false;onPk=0;accPk=r;accT=performance.now();lastAcc=m;onNote(m,true)}
+ /* when the lesson wants another note, a repeat of the last one would be a wrong note: ask for a full-strength press (80%), so a swelling held key is not marked wrong */
+ if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*(tg===pcx?.6:.8)))stable=false;
+ if(armed&&stable){armed=false;accPk=Math.max(onPk,r);onPk=0;if(!accDb)accDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(accDb);accT=performance.now();lastAcc=m;onNote(m,true)}
  requestAnimationFrame(loop)}
 function paintMic(){['#chip0','#chip1'].forEach(s=>{const c=$(s);c.classList.toggle('on',micOn);c.classList.toggle('bad',!micOn&&!!micErr);
   c.querySelector('span').textContent=micOn?t('chipOn'):s==='#chip1'?t('chipOff'):t('chipNo')});
