@@ -189,13 +189,15 @@ body.xmas .xmsg{display:block}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const NM={sl:['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],en:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']};
+const NM={sl:['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],en:['C','C#','D','D#','E','F','F#','G','G#','A','B♭','B']};
 const COL={0:'#e63946',2:'#f4842d',4:'#e0ad12',5:'#3bb273',7:'#1fa9b8',9:'#3a6fe0',11:'#8e5bd6'};
 const colOf=m=>COL[m%12]||'#6b6f86';
 const tint=(h,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*a+255*(1-a)).toString(16).padStart(2,'0')).join('');
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const midi=n=>(+n[1]+1)*12+PC[n[0]];
-const stepOf=n=>'CDEFGAB'.indexOf(n[0])+(+n[1]-4)*7;
+/* a note is a letter and an octave, with an optional flat or sharp after the letter: C4, Bb4, F#4 */
+const acc=n=>n[1]==='b'?-1:n[1]==='#'?1:0;
+const midi=n=>(+n[acc(n)?2:1]+1)*12+PC[n[0]]+acc(n);
+const stepOf=n=>'CDEFGAB'.indexOf(n[0])+(+n[acc(n)?2:1]-4)*7;
 const FING={60:1,62:2,64:3,65:4,67:5};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const T={
@@ -213,7 +215,7 @@ const T={
   shiftNow:'✋ Premakni roko: palec na {x}.',shiftNext:'Potem premakni roko: palec na {x}.',grace:'Najprej premakni roko: palec na {x}.',
   timesLeft:n=>n===1?'Še enkrat.':n===2?'Še dvakrat.':`Še ${n}-krat.`,
   first:'Poišči dve črni tipki na sredini klaviature. C je bela tipka tik levo od njiju.',thumbOn:'Palec položi na {x}.',tapHint:'Tapni tipko s puščico.',heard:'slišim',
-  lm:{0:'C je tik levo od dveh črnih tipk.',2:'D je med dvema črnima tipkama.',4:'E je tik desno od dveh črnih tipk.',5:'F je tik levo od treh črnih tipk.',7:'G je med prvo in drugo od treh črnih tipk.',9:'A je med drugo in tretjo od treh črnih tipk.',11:'H je tik desno od treh črnih tipk.'},
+  lm:{0:'C je tik levo od dveh črnih tipk.',2:'D je med dvema črnima tipkama.',4:'E je tik desno od dveh črnih tipk.',5:'F je tik levo od treh črnih tipk.',7:'G je med prvo in drugo od treh črnih tipk.',9:'A je med drugo in tretjo od treh črnih tipk.',10:'B je zadnja od treh črnih tipk.',11:'H je tik desno od treh črnih tipk.'},
   good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',done1:'Srednji C je najden!',miss:'Napačnih not: {n}',next:'Naprej ▶',more:'↺ Še enkrat',home:'Domov',part:'Del {a} od {b}',
   xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam … {n} s',send:'📤 Pošlji posnetek',
   upd:'🔄 Nova verzija v{n}: tapni za posodobitev',free:'🎹 Kaj slišiš? Igraj karkoli',freeT:'Kaj slišiš?',freeSay:'Zaigraj katerokoli tipko.',freeHeard:'Slišim {x}.',freeHint:'Pokažem ime note in kje je v notah.',
@@ -237,7 +239,7 @@ const T={
   shiftNow:'✋ Move your hand: thumb on {x}.',shiftNext:'Then move your hand: thumb on {x}.',grace:'Move your hand first: thumb on {x}.',
   timesLeft:n=>n===1?'One more time.':n===2?'Two more times.':`${n} more times.`,
   first:'Find the two black keys in the middle of the keyboard. C is the white key just left of them.',thumbOn:'Put your thumb on {x}.',tapHint:'Tap the key with the arrow.',heard:'I hear',
-  lm:{0:'C is just left of the two black keys.',2:'D is between the two black keys.',4:'E is just right of the two black keys.',5:'F is just left of the three black keys.',7:'G is between the first and second of the three black keys.',9:'A is between the second and third of the three black keys.',11:'B is just right of the three black keys.'},
+  lm:{0:'C is just left of the two black keys.',2:'D is between the two black keys.',4:'E is just right of the two black keys.',5:'F is just left of the three black keys.',7:'G is between the first and second of the three black keys.',9:'A is between the second and third of the three black keys.',10:'B♭ is the last of the three black keys.',11:'B is just right of the three black keys.'},
   good:['Great!','Super!','Well done!','Yes!'],done:'Song finished!',done1:'You found middle C!',miss:'Wrong notes: {n}',next:'Next ▶',more:'↺ Again',home:'Home',part:'Part {a} of {b}',
   xmas:'🎄 Merry Christmas! 🎄',tap:'👆 Tap here to start listening',rec:'● Record 15 s',recing:'Recording … {n} s',send:'📤 Send recording',
   upd:'🔄 New version v{n}: tap to update',free:'🎹 What do you hear? Play anything',freeT:'What do you hear?',freeSay:'Play any key.',freeHeard:'I hear {x}.',freeHint:'I show the note name and where it sits on the staff.',
@@ -252,6 +254,13 @@ const SN=[['G4 A4 G4 E4 G4 A4 G4 E4','3 1 2 6 3 1 2 6','Silent night, holy night
  ['D5 D5 F5 D5 B4 C5 E5','4 2 3 1 2 6 6','Sleep in heavenly peace','3>B 3 5 3 1 2 4','Spavaj dete sladko'],['C5 G4 E4 G4 F4 D4 C4','3 1 2 3 1 2 12','Sleep in heavenly peace','4>G 1 3>C 5 4 2 1','spavaj dete sladko']];
 const JB=[['E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 E4 D4 G4','2 2 4 2 2 4 2 2 3 1 8 2 2 3 1 2 2 2 2 2 2 2 2 4 4','Jingle bells, jingle bells, jingle all the way'],
  ['E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4 F4 F4 F4 F4 F4 E4 E4 E4 G4 G4 F4 D4 C4','2 2 4 2 2 4 2 2 3 1 8 2 2 3 1 2 2 2 2 2 2 2 2 8','Oh what fun it is to ride in a one-horse open sleigh']];
+/* Majhen deček (Czech carol, Slovenian words by A. Pesek), moved from D major to C so only one black key (B flat) is left. Verse 1. */
+const MD=[['C4 D4 E4 E4 E4 F4 E4 F4 E4','6 2 4 2 2 1 1 2 4','Majhen deček, taratatatam','1 2 3 3 3 4 3 4 3','Majhen deček, taratatatam'],
+ ['C4 C4 D4 E4 E4 E4 E4 F4 E4 F4 E4','2 2 2 2 2 2 2 1 1 2 4','počasti Detece, taratatatam','1 1 2 3 3 3 3 4 3 4 3','počasti Detece, taratatatam'],
+ ['D4 E4 F4 G4 G4 G4 A4 G4 F4 E4 D4','2 2 2 2 2 2 2 1 1 2 4','ponesi v jaslice, taratatatam','1>D 2 3 4 4 4 5 4 3 2 1','ponesi v jaslice, taratatatam'],
+ ['D4 E4 F4 G4 G4 G4 A4 Bb4 A4 G4 F4','2 2 2 2 2 2 2 1 1 2 4','mu bele ovčice, taratatatam','1>D 2 3 2>F 2 2 3 4 3 2 1','mu bele ovčice, taratatatam'],
+ ['A4 G4 F4 E4 G4 F4 E4 D4','1 1 2 4 1 1 2 4','ratatatam, ratatatam','5>D 4 3 2 4 3 2 1','ratatatam, ratatatam'],
+ ['C4 D4 E4 E4 E4 E4 F4 E4 F4 E4 D4 C4 D4 C4','6 2 2 2 2 2 1 1 2 4 1 1 2 4','Naj v veselje bo, taratatatam, Jezusu!','1>C 2 3 3 3 3 4 3 4 3 2 1 2 1','Naj v veselje bo, taratatatam, Jezusu!']];
 const LES=[
  {sl:'Najdi srednji C',en:'Find middle C',f:1,ph:[['C4 C4 C4 C4','4 4 4 4','']],tsl:'Bela tipka levo od dveh črnih, na sredini. Palec (1).',ten:'White key left of the two black keys, in the middle. Thumb (1).'},
  {sl:'C, D in E',en:'C, D and E',f:1,ph:[['C4 D4 E4 E4 D4 C4 C4 D4 E4 D4 C4','2 2 4 2 2 4 2 2 2 2 4','']],tsl:'Palec na C, kazalec na D, sredinec na E.',ten:'Thumb on C, pointer on D, middle finger on E.'},
@@ -263,11 +272,14 @@ const LES=[
  {xm:1,sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Dvakrat premakneš roko. Konec gre navzdol do C.',ten:'You move your hand twice. The ending walks down to C.'},
  {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'},
  {xm:1,f:1,sl:'Jingle Bells: 1. del',en:'Jingle Bells: part 1',ph:JB.slice(0,1),tsl:'Palec na C, roka ostane na mestu. Veliko ponovljenih E.',ten:'Thumb on C, the hand stays in place. Lots of repeated Es.'},
- {xm:1,f:1,sl:'Jingle Bells: cela',en:'Jingle Bells: whole',ph:JB,tsl:'Drugi del se konča na C.',ten:'The second part ends on C.'}];
-const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10]];
+ {xm:1,f:1,sl:'Jingle Bells: cela',en:'Jingle Bells: whole',ph:JB,tsl:'Drugi del se konča na C.',ten:'The second part ends on C.'},
+ {xm:1,sl:'Majhen deček: 1. del',en:'Little boy: part 1',ph:MD.slice(0,3),tsl:'Palec na C. Taratatatam je vedno F E F E.',ten:'Thumb on C. Taratatatam is always F E F E.'},
+ {xm:1,sl:'Majhen deček: 2. del',en:'Little boy: part 2',ph:MD.slice(3,6),tsl:'Ena črna tipka: B, z prstom 4.',ten:'One black key: B flat, with finger 4.'},
+ {xm:1,sl:'Majhen deček: cela pesem',en:'Little boy: whole song',ph:MD,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
+const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10,11,12,13]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=12;
+const VER=13;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -540,6 +552,7 @@ function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
   for(let s=0;s>=n.s;s-=2)g+=`<line x1="${x-15}" x2="${x+15}" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6"/>`;
   for(let s=12;s<=n.s;s+=2)g+=`<line x1="${x-15}" x2="${x+15}" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6"/>`;
   if(!free)g+=n.s<6?`<line x1="${x+8}" x2="${x+8}" y1="${cy}" y2="${cy-40}" stroke="${c}" stroke-width="2.6"/>`:`<line x1="${x-8}" x2="${x-8}" y1="${cy}" y2="${cy+40}" stroke="${c}" stroke-width="2.6"/>`;
+  if(n.n&&acc(n.n))g+=`<text x="${x-24}" y="${cy+8}" text-anchor="middle" font-size="24" fill="var(--ink)">${acc(n.n)<0?'♭':'♯'}</text>`;
   g+=`<ellipse cx="${x}" cy="${cy}" rx="9.5" ry="7" fill="${c}" stroke="var(--ink)" stroke-width="${isCur?1.5:0}" transform="rotate(-20 ${x} ${cy})"/>`;
   if(isCur||lv<3||free)g+=`<text x="${x}" y="146" text-anchor="middle" font-size="${isCur?20:16}" font-weight="700" fill="var(--ink)">${nn(n.m)}</text>`;
   if(!free&&fingerOf(n))g+=`<text x="${x}" y="16" text-anchor="middle" font-size="16" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.sh?'✋':''}${fingerOf(n)}</text>`;
