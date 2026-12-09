@@ -21,6 +21,6 @@ jobs:
       - name: Speech next to the keyboard
         run: JOBS=2 python klavircek/tools/run_speech_tests.py
       - name: Held and ringing keys
-        run: python klavircek/tools/run_held_tests.py
+        run: JOBS=2 python klavircek/tools/run_held_tests.py
       - name: Lesson flow by touch
         run: python klavircek/tools/ui_test.py

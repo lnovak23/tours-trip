@@ -392,7 +392,8 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
   if(armed&&needH){if(thNow()>needH*1.6)needH=0;else if(now-onT>200){armed=false;onPk=0;needH=0}else stable=false}}
  if(cal)calStep(m,stable,now);
  /* the same key again: not sooner than 300 ms, and about as loud as last time, because Casio keys have no touch response and a weaker repeat is the old note's tail */
- if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*.6))stable=false;
+ /* when the lesson wants another note, a repeat of the last one would be a wrong note: ask for a full-strength press (80%), so a swelling held key is not marked wrong */
+ if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*(tg===pcx?.6:.8)))stable=false;
  if(armed&&stable){armed=false;accPk=Math.max(onPk,r);onPk=0;if(!accDb)accDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(accDb);accT=performance.now();lastAcc=m;onNote(m,true)}
  requestAnimationFrame(loop)}
 function paintMic(){['#chip0','#chip1'].forEach(s=>{const c=$(s);c.classList.toggle('on',micOn);c.classList.toggle('bad',!micOn&&!!micErr);
