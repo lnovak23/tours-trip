@@ -53,6 +53,7 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 
 ## Status
 
+- 9 Dec 2026, v13: song "Majhen deček" (Czech carol, Slovenian words A. Pesek, from Luka's printed sheet, verse 1) as lessons 11 to 13, moved from D major to C so only one black key (B flat, finger 4) is left. Notes may now carry a flat or sharp after the letter (`Bb4`); the staff draws the sign. English name of pitch class 10 is B♭.
 - 9 Dec 2026, v12: Luka saw the app skip notes on the real iPad in lesson 2. Reproduced with held, ringing keys (tools/run_held_tests.py: v11 fails 4 of 6, v12 passes 6 of 6); fixed with `newer` and the attack-peak rule. Landmark frames on the black keys are dashed now, so they do not look like the target key. Simulation only, not yet on the iPad.
 - 9 Dec 2026, v11: redesign and speech fix, tested by touch and simulation only (headless Chromium, real Casio clips from the Voice Memos recording, synthetic speech). Not yet tried on the real iPad.
 
