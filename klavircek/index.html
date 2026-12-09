@@ -65,7 +65,9 @@ h1,h2,h3{margin:0;line-height:1.15}
 #chip1{cursor:pointer}
 .lyric{min-height:24px;color:var(--mut);text-align:center;margin:2px 0 0;font-size:18px}
 .staff{width:100%;height:clamp(92px,15vh,150px);display:block}
-.coach{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;min-height:112px;padding:6px 4px}
+.coach{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr) auto;grid-template-areas:"big say mus heard";gap:14px;align-items:center;min-height:112px;padding:4px 2px}
+.bigw{grid-area:big;display:flex;gap:10px;align-items:center}.say{grid-area:say}.mus{grid-area:mus;min-width:0}.coach .heard{grid-area:heard}
+.mus .lyric{margin:0;min-height:22px;font-size:17px}.mus .staff{height:clamp(84px,16vh,140px)}
 .big{position:relative;width:100px;height:100px;border-radius:26px;display:grid;place-items:center;font-size:58px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--c,#888) 22%,#fff);border:5px solid var(--c,#888);transition:transform .15s}
 .big.pop{transform:scale(1.1)}
 .fbadge{position:absolute;right:-12px;bottom:-12px;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-size:26px;display:grid;place-items:center;border:3px solid var(--bg)}
@@ -78,8 +80,10 @@ h1,h2,h3{margin:0;line-height:1.15}
 .heard{display:grid;justify-items:center;gap:2px;min-width:96px;color:var(--mut);font-size:15px}
 .heard b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--paper);font-size:30px;color:var(--ink);border:3px solid #d8ccb2}
 .heard b.ok{border-color:var(--ok);background:#e3f6ea}.heard b.bad{border-color:var(--acc);background:#ffe4e4}
-.kbw{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:200px}
-#kb{width:100%;height:auto;max-height:calc(100dvh - 440px);min-height:220px;display:block;touch-action:manipulation}
+.kbw{flex:1 1 0;min-height:200px;display:flex;align-items:flex-end;justify-content:center}
+/* the keyboard is the main thing: it takes all the height that is left, up to the full width */
+#kb{width:100%;height:100%;display:block;touch-action:manipulation}
+.bar .ctrl{margin:0;flex-wrap:nowrap;gap:8px}.bar .ctrl button{white-space:nowrap;min-height:48px;font-size:18px;padding:8px 16px}
 .kbs .w{fill:#fff;stroke:#b9b3a3;stroke-width:2}
 .kbs .k{fill:#22263a}
 .nomic #marks .ring{animation:tp 1.2s infinite}@keyframes tp{50%{stroke-width:12}}
@@ -128,13 +132,13 @@ body.xmas .prog i{background:#ffd23f}
 body.xmas #snow{display:block}
 #snow i{position:absolute;top:-12px;color:#fff;opacity:.7;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(30px,105vh) rotate(200deg)}}
-#tree{display:none;width:92px;height:108px}
+#tree{display:none;width:clamp(56px,6vw,92px);height:auto;aspect-ratio:150/175}
 body.xmas #tree{display:block}
 #tree .on{filter:drop-shadow(0 0 4px currentColor)}
 #tree .top{transition:fill .4s}#tree .top.lit{fill:#ffd23f;filter:drop-shadow(0 0 10px #ffd23f)}
 .xmsg{display:none;font-size:26px;font-weight:700;color:#c0262c;margin:0}
 body.xmas .xmsg{display:block}
-@media (orientation:portrait){#play{justify-content:space-between}.staff{height:clamp(120px,19vh,220px)}.kbw{flex:none}#kb{max-height:none}.coach{min-height:150px}.big{width:124px;height:124px;font-size:72px}#act{font-size:34px}#hint{font-size:21px}.lyric{font-size:21px}}
+@media (orientation:portrait){.bar{flex-wrap:wrap}.bar .ctrl{order:9;width:100%;justify-content:center}#play{justify-content:space-between}.staff{height:clamp(120px,19vh,220px)}.kbw{flex:none}#kb{height:auto}.coach{min-height:150px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mus mus mus" "big say heard"}.mus .staff{height:clamp(120px,17vh,200px)}.mus .lyric{font-size:21px}.big{width:124px;height:124px;font-size:72px}#act{font-size:34px}#hint{font-size:21px}.lyric{font-size:21px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#snow{display:none!important}}
 </style>
 </head>
@@ -167,17 +171,15 @@ body.xmas .xmsg{display:block}
 </section>
 
 <section id="play">
-  <div class="bar"><button id="back" aria-label="back">←</button><h2 id="pt"></h2><div class="prog"><i id="pg"></i></div><span class="chip" id="chip1"><i></i><span></span></span></div>
-  <p class="lyric" id="lyric"></p>
-  <svg class="staff" id="staff" viewBox="0 0 700 150" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="bar"><button id="back" aria-label="back">←</button><h2 id="pt"></h2><div class="prog"><i id="pg"></i></div><div class="ctrl"><button id="listen"></button><button id="again"></button></div><span class="chip" id="chip1"><i></i><span></span></span></div>
   <div class="coach">
-    <div style="display:flex;gap:14px;align-items:center"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big"><span id="bigl">C</span><span class="fbadge" id="bigf"></span></div></div>
+    <div class="bigw"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big"><span id="bigl">C</span><span class="fbadge" id="bigf"></span></div></div>
     <div class="say" aria-live="polite"><div id="fbk"></div><div id="act"></div><div id="hint"></div></div>
+    <div class="mus"><p class="lyric" id="lyric"></p><svg class="staff" id="staff" viewBox="0 -4 610 156" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="heard"><b id="heard1">–</b><span id="heardl"></span></div>
   </div>
   <div class="kbw"><svg class="kbs" id="kb" viewBox="0 -58 1020 388" preserveAspectRatio="xMidYMax meet"></svg></div>
   <span class="rh" id="rh"></span>
-  <div class="ctrl"><button id="listen"></button><button id="again"></button></div>
 </section>
 
 <div class="ov" id="cal"><div><p id="calt"></p><div class="meter"><i id="lvl3"></i></div><div class="heard"><b id="heard2">–</b></div><div class="ctrl"><button id="calx"></button></div></div></div>
@@ -279,7 +281,7 @@ const LES=[
 const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10,11,12,13]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=13;
+const VER=14;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -423,12 +425,16 @@ function keysSvg(keys,letters){const g=geo(keys);let h='';
  keys.forEach((m,i)=>{h+=`<rect class="w" data-m="${m}" x="${i*KW+1.5}" y="0" width="${KW-3}" height="${KH}" rx="9"/>`});
  if(letters)keys.forEach((m,i)=>{h+=`<text class="wl${m%12===0?' c':''}" data-l="${m}" x="${(i+.5)*KW}" y="146">${nn(m)}</text>`});
  if(g.x(60)!=null)h+=`<circle class="mcd" cx="${g.x(60)}" cy="${KH-14}" r="6"/>`;
- keys.forEach((m,i)=>{if(i<keys.length-1&&isBlack(m+1))h+=`<rect class="k" data-m="${m+1}" x="${(i+1)*KW-19}" y="-1" width="38" height="${BH}" rx="6"/>`});
+ keys.forEach((m,i)=>{if(i<keys.length-1&&isBlack(m+1))h+=`<rect class="k" data-m="${m+1}" x="${(i+1)*KW-16}" y="-1" width="32" height="${BH}" rx="6"/>`});
  return h}
+/* outline of the target key; for a white key it follows the visible part, around the black keys next to it */
+function ringSvg(g,m){const x=g.x(m);if(isBlack(m))return `<rect class="ring" x="${x-19}" y="-2" width="38" height="${BH+2}" rx="9"/>`;
+ const a=x-KW/2+3,b=x+KW/2-3,L=isBlack(m-1)&&g.x(m-1)!=null,Rb=isBlack(m+1)&&g.x(m+1)!=null,y=BH+3,la=L?x-KW/2+19:a,rb=Rb?x+KW/2-19:b;
+ return `<path class="ring" d="M${la} 2H${rb}${Rb?`V${y}H${b}`:''}V${KH-4}H${a}${L?`V${y}H${la}`:''}Z" stroke-linejoin="round"/>`}
 /* the black-key group that finds a note: C D E sit around the two black keys, F G A H around the three */
 function lmGroup(m){const b=m-((m%12)+12)%12,pc=m%12;return pc<=4?[b+1,b+3]:[b+6,b+8,b+10]}
 function lmSvg(g,m){const ks=lmGroup(m).filter(k=>g.x(k)!=null);if(!ks.length)return '';
- let h=ks.map(k=>`<rect class="lm" x="${g.x(k)-22}" y="-4" width="44" height="${BH+7}" rx="9"/>`).join('');
+ let h=ks.map(k=>`<rect class="lm" x="${g.x(k)-20}" y="-4" width="40" height="${BH+7}" rx="9"/>`).join('');
  return h}
 function pillSvg(x,m){return `<g class="pill"><rect x="${x-32}" y="-56" width="64" height="40" rx="20" style="stroke:${colOf(m)}"/><text x="${x}" y="-27">${nn(m)}</text><path d="M${x-10} -14 L${x+10} -14 L${x} -2Z" fill="#1d2340"/></g>`}
 /* right hand seen from above, as the child sees their own hand: thumb on the left, fingertips on the keys */
@@ -447,9 +453,18 @@ function handSvg(xs,cur,y0){const tip=y0||172,kn=[0,0,236,228,234,248],c=(xs[2]+
 function defaultHand(g,thumb,cur,m){const base=g.wi[thumb]!=null?g.wi[thumb]:0,xs=[0];for(let k=1;k<=5;k++)xs.push((base+k-1+.5)*KW);if(cur&&m!=null&&g.x(m)!=null)xs[cur]=g.x(m);return xs}
 
 /* ---------- lesson keyboard ---------- */
-const G=geo(KEYS);
-$('#kb').innerHTML=`<g id="keys">${keysSvg(KEYS,true)}</g><g id="marks"></g><g id="hand"></g><g id="top"></g><g id="fx"></g>`;
-$('#kb').setAttribute('viewBox',`0 -62 ${G.w} 392`);
+let G;
+function buildKb(keys){G=geo(keys);
+ $('#kb').innerHTML=`<g id="keys">${keysSvg(keys,true)}</g><g id="marks"></g><g id="hand"></g><g id="top"></g><g id="fx"></g>`;
+ $('#kb').setAttribute('viewBox',`0 -62 ${G.w} 372`)}
+buildKb(KEYS);
+/* a lesson shows only the keys it needs, two white keys around them and at least 12 white keys (14 lying, where the height sets the key size): fewer, bigger keys, closer to the real ones */
+function lessonKeys(ns){const ms=ns.flatMap(n=>n.sh?[n.m,n.sh]:[n.m]);let lo=Math.min(...ms),hi=Math.max(...ms);
+ const W=m=>!isBlack(m);if(!W(lo))lo--;if(!W(hi))hi++;const dn=m=>m-(W(m-1)?1:2),up=m=>m+(W(m+1)?1:2);
+ for(let k=0;k<2;k++){lo=dn(lo);hi=up(hi)}
+ const cnt=()=>{let c=0;for(let m=lo;m<=hi;m++)if(W(m))c++;return c};
+ const min=matchMedia('(orientation:portrait)').matches?12:14;for(let k=0;cnt()<min;k++){if(k%2)lo=dn(lo);else hi=up(hi)}
+ const out=[];for(let m=lo;m<=hi;m++)if(W(m))out.push(m);return out}
 $('#kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;
  if(demo)stopListen();tone(m,0,.7);onNote(m,false)});
 function kbLabels(){$$('#kb .wl').forEach(x=>x.textContent=nn(+x.dataset.l))}
@@ -467,7 +482,7 @@ function heroPic(i){const n0=LES[i].ph[0][0].split(' ')[0],m=midi(n0),f=LES[i].f
  const lo=m-((m%12)+12)%12,keys=[];for(let k=lo-3;keys.length<8;k++)if(!isBlack(k))keys.push(k);
  const g=geo(keys),sh=((LES[i].ph[0][3]||'').split(' ')[0]||'').split('>')[1],thumb=sh?midi(sh+'4'):f?m-[0,0,2,4,5,7][f]:m;
  const xs=defaultHand(g,g.wi[thumb]!=null?thumb:keys[3],f,m);
- return `<svg class="kbs" viewBox="0 -62 ${g.w} 392" role="img" aria-label="${nn(m)}">${keysSvg(keys,true)}<rect class="ring" x="${g.x(m)-KW/2+3}" y="2" width="${KW-6}" height="${KH-4}" rx="9"/>${lmSvg(g,m)}${pillSvg(g.x(m),m)}${f?handSvg(xs,f):''}</svg>`}
+ return `<svg class="kbs" viewBox="0 -62 ${g.w} 392" role="img" aria-label="${nn(m)}">${keysSvg(keys,true)}${ringSvg(g,m)}${lmSvg(g,m)}${pillSvg(g.x(m),m)}${f?handSvg(xs,f):''}</svg>`}
 function paintSetup(){const s=$('#setup'),done=load('pk-cal',0)&&!micErr;
  s.className='setup'+(done?' done':'');
  s.innerHTML=done?`<span>${t('micReady')}</span><button id="setb">${t('redo')}</button>`:
@@ -502,7 +517,7 @@ function buildHands(){hands=[];let seg=[];const lf=LES[cur].f;
 function open(i){if(!micOn)startMic();wake();stopListen();cur=i;free=false;save('pk-last',i);document.body.classList.remove('free');lesT=Date.now();prevT=0;units=[];$('#rh').textContent='';const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
   notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],lys:p[4]||'',fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
- idx=0;wrong=0;okCount=0;helpUntil=-1;lastThumb=null;buildHands();document.body.classList.toggle('xmas',!!l.xm);document.body.classList.toggle('lv3',level(i)===3);if(l.xm)buildTree();
+ buildKb(lessonKeys(notes));idx=0;wrong=0;okCount=0;helpUntil=-1;lastThumb=null;buildHands();document.body.classList.toggle('xmas',!!l.xm);document.body.classList.toggle('lv3',level(i)===3);if(l.xm)buildTree();
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=`${i+1}. ${l[lang]}`;$('#heard1').textContent='–';$('#heard1').className='';$('#heardl').textContent=t('heard');
  $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();setFb('','');draw();scrollTo(0,0)}
 const fingerOf=n=>n?n.fg||(LES[cur].f&&FING[n.m])||0:0;
@@ -512,11 +527,11 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
  if(LES[cur].xm)lightTree();staff();
  if(!n){$('#marks').innerHTML='';return}
  const f=fingerOf(n),k=$(`#kb [data-m="${n.m}"]`),x=G.x(n.m),c=colOf(n.m),nx=notes[idx+1],lv=level(cur);
- $$('#kb [data-m]').forEach(e=>e.style.fill='');if(k){k.classList.add('tgt');k.style.fill=isBlack(n.m)?c:tint(c,.42)}
+ $$('#kb [data-m]').forEach(e=>e.style.fill='');if(k){k.classList.add('tgt');k.style.fill=isBlack(n.m)?c:tint(c,.62)}
  const lab=$(`#kb .wl[data-l="${n.m}"]`);if(lab)lab.classList.add('on');
  /* landmarks: always in the first lessons, otherwise at the first note, after a hand move and after a mistake */
  const showLm=lv===1||idx===0||n.sh||idx<=helpUntil;
- let mk=`<rect class="ring" x="${x-(isBlack(n.m)?21:KW/2-3)}" y="${isBlack(n.m)?-2:2}" width="${isBlack(n.m)?42:KW-6}" height="${(isBlack(n.m)?BH+2:KH-4)}" rx="9"/>`;
+ let mk=ringSvg(G,n.m);
  if(showLm)mk=lmSvg(G,n.m)+mk;
  mk+=pillSvg(x,n.m);
  /* the next hand move is shown one note early: a dashed thumb where the thumb will go */
@@ -543,8 +558,8 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
  $('#hint').textContent=hint;
  drawT=performance.now();$('#lyric').textContent=(lang==='en'?n.ly:n.lys)||(nph>1?fill(t('part'),{a:n.ph+1,b:nph}):'')}
 function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
- if(free){win=freeHist.slice(-10);st=0}else{st=Math.max(0,idx-3);win=notes.slice(st,st+12)}
- let g='';for(let s=2;s<=10;s+=2)g+=`<line x1="10" x2="690" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6" opacity=".75"/>`;
+ if(free){win=freeHist.slice(-10);st=0}else{st=Math.max(0,idx-2);win=notes.slice(st,st+10)}
+ let g='';for(let s=2;s<=10;s+=2)g+=`<line x1="10" x2="600" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6" opacity=".75"/>`;
  g+=`<text x="14" y="${y(2)+12}" font-size="78" fill="var(--ink)">𝄞</text>`;
  win.forEach((n,i)=>{const x=120+i*48,cy=y(n.s),c=colOf(n.m),gi=st+i,isCur=free?i===win.length-1:gi===idx,past=!free&&gi<idx;
   g+=`<g opacity="${past?.3:1}">`;
@@ -554,8 +569,8 @@ function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
   if(!free)g+=n.s<6?`<line x1="${x+8}" x2="${x+8}" y1="${cy}" y2="${cy-40}" stroke="${c}" stroke-width="2.6"/>`:`<line x1="${x-8}" x2="${x-8}" y1="${cy}" y2="${cy+40}" stroke="${c}" stroke-width="2.6"/>`;
   if(n.n&&acc(n.n))g+=`<text x="${x-24}" y="${cy+8}" text-anchor="middle" font-size="24" fill="var(--ink)">${acc(n.n)<0?'♭':'♯'}</text>`;
   g+=`<ellipse cx="${x}" cy="${cy}" rx="9.5" ry="7" fill="${c}" stroke="var(--ink)" stroke-width="${isCur?1.5:0}" transform="rotate(-20 ${x} ${cy})"/>`;
-  if(isCur||lv<3||free)g+=`<text x="${x}" y="146" text-anchor="middle" font-size="${isCur?20:16}" font-weight="700" fill="var(--ink)">${nn(n.m)}</text>`;
-  if(!free&&fingerOf(n))g+=`<text x="${x}" y="16" text-anchor="middle" font-size="16" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.sh?'✋':''}${fingerOf(n)}</text>`;
+  if(isCur||lv<3||free)g+=`<text x="${x}" y="146" text-anchor="middle" font-size="${isCur?26:19}" font-weight="700" fill="var(--ink)">${nn(n.m)}</text>`;
+  if(!free&&fingerOf(n))g+=`<text x="${x}" y="19" text-anchor="middle" font-size="${isCur?24:20}" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.sh?'✋':''}${fingerOf(n)}</text>`;
   g+='</g>'});
  $('#staff').innerHTML=g}
 function onNote(m,fromMic){if(!playing())return;
@@ -630,7 +645,7 @@ $('#sendb').onclick=()=>{if(!recFile)return;
 
 /* ---------- free play: shows whatever is heard, on the keyboard and on the staff ---------- */
 let free=false,lesT=0,drawT=0,prevT=0,units=[],freeHist=[];
-$('#freeb').onclick=()=>{if(!micOn)startMic();wake();stopListen();free=true;notes=[];idx=0;freeHist=[];document.body.classList.remove('xmas','lv3');document.body.classList.add('free');
+$('#freeb').onclick=()=>{if(!micOn)startMic();wake();stopListen();free=true;buildKb(KEYS);notes=[];idx=0;freeHist=[];document.body.classList.remove('xmas','lv3');document.body.classList.add('free');
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=t('freeT');kbLabels();paintMic();
  $$('#kb .tgt').forEach(k=>k.classList.remove('tgt'));$('#marks').innerHTML='';$('#hand').innerHTML='';
  $('#bigl').textContent='?';$('#big').style.setProperty('--c','#6b6f86');$('#bigf').textContent='';setFb('','');$('#act').textContent=t('freeSay');$('#hint').textContent=t('freeHint');
