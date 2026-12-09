@@ -377,8 +377,10 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
  if(!stable&&tm>0&&!(m>0&&pc!==tg&&steady(now,110))&&harmSteady(now,110)){m=tm;stable=true}
  const pcx=m%12;
  if(!armed&&now-accT>160){
-  const old=oh.filter(([tt])=>now-tt>40&&now-tt<130).map(x=>x[1]),base=old.length?Math.min(...old):r;
-  const onset=r>base*2&&rms>thr(),samePc=!run.length||run[run.length-1].pc===lastAcc%12;
+  const old=oh.filter(([tt])=>now-tt>40&&now-tt<130).map(x=>x[1]),base=old.length?Math.min(...old):r,fs=oh.filter(([tt])=>now-tt>=20&&now-tt<=50).map(x=>x[1]),fast=fs.length?Math.min(...fs):0;
+  const samePc=!run.length||run[run.length-1].pc===lastAcc%12;
+  /* a new press of the same key is fast (the level jumps within 20 to 50 ms); a held note that swells and fades (beating strings) rises slowly */
+  const onset=r>base*2&&rms>thr()&&(!samePc||r>fast*1.8);
   if(m<0&&rms<thr()*1.2){armed=true;run=[];hh=[];needH=0}else if(onset){const again=tg>=0&&tg===lastAcc%12;armed=true;onPk=r;onT=now;onSame=samePc||again;if(onSame){run=[];hh=[]}needH=again?Math.max(1e-9,thAt(now,40,160)):0}else if(stable&&pcx!==lastAcc%12&&newer(m))armed=true}
  if(now-accT<120)accPk=Math.max(accPk,r);
  /* a click or knock is short: if the level falls back right after the onset, it was not a key press */
@@ -390,7 +392,7 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
   if(armed&&needH){if(thNow()>needH*1.6)needH=0;else if(now-onT>200){armed=false;onPk=0;needH=0}else stable=false}}
  if(cal)calStep(m,stable,now);
  /* the same key again: not sooner than 300 ms, and about as loud as last time, because Casio keys have no touch response and a weaker repeat is the old note's tail */
- if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*.7))stable=false;
+ if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*.6))stable=false;
  if(armed&&stable){armed=false;accPk=Math.max(onPk,r);onPk=0;if(!accDb)accDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(accDb);accT=performance.now();lastAcc=m;onNote(m,true)}
  requestAnimationFrame(loop)}
 function paintMic(){['#chip0','#chip1'].forEach(s=>{const c=$(s);c.classList.toggle('on',micOn);c.classList.toggle('bad',!micOn&&!!micErr);
