@@ -15,11 +15,14 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-button{font:inherit;color:inherit;border:0;border-radius:18px;padding:12px 20px;min-height:52px;cursor:pointer;background:var(--card);font-weight:600;touch-action:manipulation}
+button{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;border:0;border-radius:18px;padding:12px 20px;min-height:52px;cursor:pointer;background:var(--card);font-weight:600;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--acc);color:#fff;box-shadow:0 3px 0 #b8323a}
 .pri:active{transform:translateY(2px);box-shadow:0 1px 0 #b8323a}
 h1,h2,h3{margin:0;line-height:1.15}
+/* v15: everything the child reads is in capital print letters (velike tiskane črke, what Slovenian first graders read first). Parent texts stay in normal case. Toggle in the parent panel (pk-caps). */
+body.caps{text-transform:uppercase;letter-spacing:.02em}
+body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 /* ---------- home ---------- */
 .top{display:flex;align-items:center;gap:14px;padding:16px max(4vw,16px) 6px;max-width:1120px;margin:0 auto}
 .logo{display:flex;align-items:center;gap:12px;flex:1}.logo svg{width:46px;height:46px;flex:none}
@@ -49,7 +52,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
 .les{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;border-radius:18px;background:var(--paper);font-weight:500;min-height:64px;box-shadow:0 1px 0 rgba(29,35,64,.08)}
 .les b{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--card);border:3px solid var(--c)}
-.les span{display:block;font-weight:600;font-size:18px;line-height:1.2}.les em{font-style:normal;color:#c98a00;letter-spacing:2px;font-size:15px}
+.les span{display:block;font-weight:600;font-size:18px;line-height:1.2;text-wrap:balance}.les em{font-style:normal;color:#c98a00;letter-spacing:2px;font-size:15px}
 .les.done b{background:var(--c);color:#fff;border-color:var(--c)}
 .les.next{outline:3px solid var(--acc);outline-offset:-3px}
 .freeb{margin-top:18px;width:100%;background:var(--paper);box-shadow:0 1px 0 rgba(29,35,64,.08);font-size:20px;min-height:64px}
@@ -76,7 +79,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 #fbk{font-size:20px;font-weight:700;min-height:28px}
 #fbk.ok{color:var(--ok)}#fbk.bad{color:#c0262c}#fbk.sh{color:#b45309}
 #act{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.15}
-#hint{font-size:19px;color:var(--mut);min-height:27px}
+#hint{font-size:19px;color:var(--mut);min-height:27px;font-weight:500}
 .heard{display:grid;justify-items:center;gap:2px;min-width:96px;color:var(--mut);font-size:15px}
 .heard b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--paper);font-size:30px;color:var(--ink);border:3px solid #d8ccb2}
 .heard b.ok{border-color:var(--ok);background:#e3f6ea}.heard b.bad{border-color:var(--acc);background:#ffe4e4}
@@ -164,6 +167,7 @@ body.xmas .xmsg{display:block}
       <h3 id="hset"></h3>
       <label><span id="senl"></span><input type="range" id="sens" min="1" max="10" step="1"><b id="sensv"></b></label>
       <label><input type="checkbox" id="rhy"><span id="rhyl"></span></label>
+      <label><input type="checkbox" id="caps"><span id="capsl"></span></label>
       <h3 id="hhelp"></h3><div id="help"></div>
       <h3 id="hdiag"></h3><pre id="dbgt"></pre><button id="recb"></button><button class="pri" id="sendb" style="display:none"></button>
     </div>
@@ -222,7 +226,7 @@ const T={
   xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam … {n} s',send:'📤 Pošlji posnetek',
   upd:'🔄 Nova verzija v{n}: tapni za posodobitev',free:'🎹 Kaj slišiš? Igraj karkoli',freeT:'Kaj slišiš?',freeSay:'Zaigraj katerokoli tipko.',freeHeard:'Slišim {x}.',freeHint:'Pokažem ime note in kje je v notah.',
   cal1:'Bodi čisto tiho …',cal2:'Zdaj zaigraj eno tipko na klaviaturi.',cal3:'Odlično, slišim {x}! Mikrofon je pripravljen.',cal4:'Ne slišim tipke. Povečaj glasnost klaviature ali približaj iPad in poskusi znova.',calOk:'V redu',calNo:'Zapri',
-  parent:'za starše ⚙',htrb:'Ko ne sliši',hlog:'Dnevnik vaje',hset:'Nastavitve',hhelp:'Pomoč',hdiag:'Diagnostika',sens:'Občutljivost',rhy:'Namigi za ritem (drži dlje, malo hitreje)',
+  parent:'za starše ⚙',htrb:'Ko ne sliši',hlog:'Dnevnik vaje',hset:'Nastavitve',hhelp:'Pomoč',hdiag:'Diagnostika',sens:'Občutljivost',rhy:'Namigi za ritem (drži dlje, malo hitreje)',caps:'Velike tiskane črke za otroka',
   trb:'<ul><li><b>Na vrhu piše »Igraj na zaslonu«:</b> mikrofon ni vklopljen. Tapni ta napis ali »Pripravi mikrofon« na začetnem zaslonu.</li><li><b>Prikaže se »Tapni tukaj«:</b> iPad je ustavil zvok. En dotik ga zažene.</li><li><b>Ne zazna tipke:</b> povečaj glasnost Casia, iPad naj bo največ pol metra od zvočnikov, ton Piano (brez vibrata). Nato »Nastavi znova«.</li><li><b>Pogovor ob klaviaturi:</b> govor vaje ne premakne; zazna se le stalen ton tipke. Če se vseeno zgodi, zmanjšaj občutljivost za 1.</li><li><b>Stara verzija:</b> spodaj piše številka verzije. Ko je na voljo nova, se na vrhu pokaže zelen gumb.</li></ul>',
   logH:['Dan','Minut','Dokončane vaje','Napake'],logNone:'Še ni zapisane vaje.',
   rShort:'🐢 Prejšnjo noto drži malo dlje.',rLong:'🐇 Malo hitreje.',
@@ -246,7 +250,7 @@ const T={
   xmas:'🎄 Merry Christmas! 🎄',tap:'👆 Tap here to start listening',rec:'● Record 15 s',recing:'Recording … {n} s',send:'📤 Send recording',
   upd:'🔄 New version v{n}: tap to update',free:'🎹 What do you hear? Play anything',freeT:'What do you hear?',freeSay:'Play any key.',freeHeard:'I hear {x}.',freeHint:'I show the note name and where it sits on the staff.',
   cal1:'Stay completely quiet …',cal2:'Now play one key on the keyboard.',cal3:'Great, I hear {x}! The microphone is ready.',cal4:'I cannot hear a key. Turn the keyboard up or move the iPad closer and try again.',calOk:'OK',calNo:'Close',
-  parent:'for parents ⚙',htrb:'When it does not hear',hlog:'Practice log',hset:'Settings',hhelp:'Help',hdiag:'Diagnostics',sens:'Sensitivity',rhy:'Rhythm hints (hold longer, a bit faster)',
+  parent:'for parents ⚙',htrb:'When it does not hear',hlog:'Practice log',hset:'Settings',hhelp:'Help',hdiag:'Diagnostics',sens:'Sensitivity',rhy:'Rhythm hints (hold longer, a bit faster)',caps:'Capital letters for the child',
   trb:'<ul><li><b>The top says "Play on the screen":</b> the microphone is off. Tap that label or "Set up microphone" on the start screen.</li><li><b>"Tap here" appears:</b> the iPad paused audio. One tap restarts it.</li><li><b>A key is not detected:</b> turn the Casio up, keep the iPad within half a metre of the speakers, use the Piano tone (no vibrato). Then "Set up again".</li><li><b>Talking at the keyboard:</b> speech does not move the lesson; only a steady key tone counts. If it still happens, lower the sensitivity by 1.</li><li><b>Old version:</b> the version number is at the bottom. When a new one is out, a green button appears at the top.</li></ul>',
   logH:['Day','Minutes','Lessons finished','Wrong notes'],logNone:'No practice recorded yet.',
   rShort:'🐢 Hold the previous note a bit longer.',rLong:'🐇 A bit faster.',
@@ -269,19 +273,19 @@ const LES=[
  {sl:'Pet prstov',en:'Five fingers',f:1,ph:[['C4 D4 E4 F4 G4 G4 F4 E4 D4 C4','2 2 2 2 4 2 2 2 2 4','']],tsl:'Vsak prst ima svojo tipko: 1 2 3 4 5.',ten:'Every finger has its own key: 1 2 3 4 5.'},
  {sl:'Mary ima ovčko',en:'Mary Had a Little Lamb',f:1,ph:[['E4 D4 C4 D4 E4 E4 E4 D4 D4 D4 E4 G4 G4','2 2 2 2 2 2 4 2 2 4 2 2 4','Mary had a little lamb'],['E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4','2 2 2 2 2 2 2 2 2 2 2 2 8','Its fleece was white as snow']],tsl:'Prva prava pesmica. Roka ostane na mestu.',ten:'First real song. The hand stays in place.'},
  {sl:'Oda radosti',en:'Ode to Joy',f:1,ph:[['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4',''],['E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4 C4 C4','2 2 2 2 2 2 2 2 2 2 2 2 3 1 4','']],tsl:'Beethovnova melodija za pet prstov.',ten:'Beethoven\'s tune for five fingers.'},
- {xm:1,sl:'Sveta noč: 1. del',en:'Silent Night: part 1',ph:SN.slice(0,2),tsl:'Pazi na številko prsta: palec je 1, mezinec 5.',ten:'Watch the finger number: thumb is 1, little finger is 5.'},
- {xm:1,sl:'Sveta noč: 2. del',en:'Silent Night: part 2',ph:SN.slice(2,4),tsl:'Ista melodija dvakrat. Roka je razprta: palec na E, kazalec na G.',ten:'The same tune twice. Spread hand: thumb on E, pointer on G.'},
- {xm:1,sl:'Sveta noč: 3. del',en:'Silent Night: part 3',ph:SN.slice(4,6),tsl:'Dvakrat premakneš roko. Konec gre navzdol do C.',ten:'You move your hand twice. The ending walks down to C.'},
+ {xm:1,sl:'Sveta noč: 1.\u00a0del',en:'Silent Night: part\u00a01',ph:SN.slice(0,2),tsl:'Pazi na številko prsta: palec je 1, mezinec 5.',ten:'Watch the finger number: thumb is 1, little finger is 5.'},
+ {xm:1,sl:'Sveta noč: 2.\u00a0del',en:'Silent Night: part\u00a02',ph:SN.slice(2,4),tsl:'Ista melodija dvakrat. Roka je razprta: palec na E, kazalec na G.',ten:'The same tune twice. Spread hand: thumb on E, pointer on G.'},
+ {xm:1,sl:'Sveta noč: 3.\u00a0del',en:'Silent Night: part\u00a03',ph:SN.slice(4,6),tsl:'Dvakrat premakneš roko. Konec gre navzdol do C.',ten:'You move your hand twice. The ending walks down to C.'},
  {xm:1,sl:'Sveta noč: cela pesem',en:'Silent Night: whole song',ph:SN,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'},
- {xm:1,f:1,sl:'Jingle Bells: 1. del',en:'Jingle Bells: part 1',ph:JB.slice(0,1),tsl:'Palec na C, roka ostane na mestu. Veliko ponovljenih E.',ten:'Thumb on C, the hand stays in place. Lots of repeated Es.'},
+ {xm:1,f:1,sl:'Jingle Bells: 1.\u00a0del',en:'Jingle Bells: part\u00a01',ph:JB.slice(0,1),tsl:'Palec na C, roka ostane na mestu. Veliko ponovljenih E.',ten:'Thumb on C, the hand stays in place. Lots of repeated Es.'},
  {xm:1,f:1,sl:'Jingle Bells: cela',en:'Jingle Bells: whole',ph:JB,tsl:'Drugi del se konča na C.',ten:'The second part ends on C.'},
- {xm:1,sl:'Majhen deček: 1. del',en:'Little boy: part 1',ph:MD.slice(0,3),tsl:'Palec na C. Taratatatam je vedno F E F E.',ten:'Thumb on C. Taratatatam is always F E F E.'},
- {xm:1,sl:'Majhen deček: 2. del',en:'Little boy: part 2',ph:MD.slice(3,6),tsl:'Ena črna tipka: B, z prstom 4.',ten:'One black key: B flat, with finger 4.'},
+ {xm:1,sl:'Majhen deček: 1.\u00a0del',en:'Little boy: part\u00a01',ph:MD.slice(0,3),tsl:'Palec na C. Taratatatam je vedno F E F E.',ten:'Thumb on C. Taratatatam is always F E F E.'},
+ {xm:1,sl:'Majhen deček: 2.\u00a0del',en:'Little boy: part\u00a02',ph:MD.slice(3,6),tsl:'Ena črna tipka: B, z prstom 4.',ten:'One black key: B flat, with finger 4.'},
  {xm:1,sl:'Majhen deček: cela pesem',en:'Little boy: whole song',ph:MD,tsl:'Vse skupaj. Zmoreš!',ten:'All together. You can do it!'}];
 const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10,11,12,13]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=14;
+const VER=15;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -663,9 +667,11 @@ function addLog(fin){const k=new Date().toISOString().slice(0,10),L=load('pk-log
  Object.keys(L).sort().slice(0,-60).forEach(x=>delete L[x]);save('pk-log',L);lesT=Date.now()}
 function paintParent(){const L=load('pk-log',{}),ks=Object.keys(L).sort().reverse().slice(0,14),H=t('logH');
  $('#log').innerHTML=ks.length?`<table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${ks.map(k=>`<tr><td>${new Date(k).toLocaleDateString(lang==='sl'?'sl-SI':'en-GB',{weekday:'short',day:'numeric',month:'numeric'})}</td><td>${Math.round(L[k].s/60)}</td><td>${L[k].l}</td><td>${L[k].w}</td></tr>`).join('')}</table>`:`<p>${t('logNone')}</p>`;
- ['htrb','hlog','hset','hhelp','hdiag'].forEach(x=>$('#'+x).textContent=t(x));$('#trb').innerHTML=t('trb');$('#rhyl').textContent=t('rhy');$('#help').innerHTML=t('help');
- $('#rhy').checked=load('pk-rhy',false);$('#sensv').textContent=sens}
+ ['htrb','hlog','hset','hhelp','hdiag'].forEach(x=>$('#'+x).textContent=t(x));$('#trb').innerHTML=t('trb');$('#rhyl').textContent=t('rhy');$('#capsl').textContent=t('caps');$('#help').innerHTML=t('help');
+ $('#rhy').checked=load('pk-rhy',false);$('#caps').checked=load('pk-caps',true);$('#sensv').textContent=sens}
 $('#rhy').onchange=e=>save('pk-rhy',e.target.checked);
+const setCaps=()=>document.body.classList.toggle('caps',load('pk-caps',true));setCaps();
+$('#caps').onchange=e=>{save('pk-caps',e.target.checked);setCaps()};
 /* ---------- calibration: 2 s of quiet, then one key; sets the sensitivity from the two levels ---------- */
 let cal=null;
 async function calibrate(){if(!micOn)await startMic();if(!micOn)return;

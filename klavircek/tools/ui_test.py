@@ -2,7 +2,7 @@
 Covers: "Find middle C" from the start screen to the end, wrong key (no step, one mistake, direction hint),
 Silent Night hand move (shown one note early, hand moves), repeated note D D, the example phrase (does not move
 the lesson, a key tap stops it), free play, Next after the end, progress after reload, English note names,
-data saved by older versions (stars, log, sensitivity, rhythm, language).
+data saved by older versions (stars, log, sensitivity, rhythm, language), capital letters switch.
 Usage: python3 ui_test.py   (CHROMIUM=/path/to/chrome to use an installed browser). Exit code 1 on a failure."""
 import os, sys, json, pathlib
 from playwright.sync_api import sync_playwright
@@ -21,7 +21,8 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(300)
     key = lambda m: pg.dispatch_event(f'#kb [data-m="{m}"]', 'pointerdown')
     st = lambda: pg.evaluate("({idx:+document.querySelector('#pg').style.width.replace('%','')||0})")
-    txt = lambda s: pg.inner_text(s)
+    # v15 shows the child's text in capitals (CSS); the checks read the text as written
+    txt = lambda s: pg.evaluate("s=>{const b=document.body,c=b.classList.contains('caps');b.classList.remove('caps');const t=document.querySelector(s).innerText;b.classList.toggle('caps',c);return t}", s)
     check('old stars shown', '★★☆' in txt('.les[data-i="5"]'))
     pg.click('#foot'); check('old log shown', '10' in txt('#log') and '3' in txt('#log')); check('old sensitivity', txt('#sensv') == '7')
     check('old rhythm setting', pg.is_checked('#rhy')); pg.click('#foot')
@@ -60,6 +61,13 @@ with sync_playwright() as p:
     for m in [69,69,72]: key(m); pg.wait_for_timeout(120)
     check('English note name B', txt('#bigl') == 'B', txt('#bigl'))
     pg.click('#back')
+    # capital print letters: on by default for the child's text, parent card stays normal, switch in the parent panel turns them off and back on
+    pg.click('#lang')
+    check('capitals on by default', pg.inner_text('.les[data-i="0"] span') == 'NAJDI SREDNJI C' and pg.inner_text('#freeb').isupper(), pg.inner_text('.les[data-i="0"] span'))
+    check('parent card not in capitals', 'Na Casiu' in pg.inner_text('#setup'))
+    pg.click('#foot'); pg.uncheck('#caps'); check('capitals can be turned off', pg.inner_text('.les[data-i="0"] span') == 'Najdi srednji C')
+    pg.reload(); pg.wait_for_timeout(200); check('capitals setting kept', pg.inner_text('.les[data-i="0"] span') == 'Najdi srednji C')
+    pg.click('#foot'); pg.check('#caps'); check('capitals back on', pg.inner_text('.les[data-i="0"] span') == 'NAJDI SREDNJI C'); pg.click('#foot')
     check('no page errors', not errs, '; '.join(errs))
     b.close()
 print('all passed' if not fails else f'{len(fails)} failed'); sys.exit(1 if fails else 0)
