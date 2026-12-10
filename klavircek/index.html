@@ -410,8 +410,9 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
   if(m<0&&rms<thr()*1.2){armed=true;lgArm='silence';armBase=Math.max(r,1e-9);armPk=r;run=[];hh=[];needH=0}else if(onset){const again=tg>=0&&tg===lastAcc%12;armed=true;lgArm='onset';lgOnset(now,r,base);onPk=r;onT=now;onSame=samePc||again;if(onSame){run=[];hh=[]}needH=again?Math.max(1e-9,thAt(now,40,160)):0}else if(stable&&pcx!==lastAcc%12){if(newer(m)){armed=true;lgArm='newnote'}else why='notNewer'}}
  if(now-accT<120)accPk=Math.max(accPk,r);
  /* loudest moment since re-arming: after silence there is no onset peak, and the level at the moment the note turns steady has already decayed */
- if(armed)armPk=Math.max(armPk,r);else armPk=0;
- /* only a real new attack counts (at least twice the level at re-arming): a short dip in a ringing tail followed by its swell does not */
+ if(armed){if(m>0&&pcx===lastAcc%12)armPk=Math.max(armPk,r)}else armPk=0;
+ /* only a real new attack counts: at least twice the level at re-arming (a short dip in a ringing tail followed by its swell does not),
+    measured only on frames that hear this note (a click or knock has no pitch) */
  const newPk=armPk>armBase*2?armPk:0;
  /* a click or knock is short and has no pitch: if the level falls back right after the onset, it was not a key press.
     A Casio note also falls below 40% of its attack within about 170 ms, so once a steady pitch has been heard for 40 ms it is a note, not a knock (v16). */

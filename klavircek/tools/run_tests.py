@@ -14,6 +14,9 @@ CASES = [  # name, generator args, expected notes
     ("hard 10 dB, AGC", ["make_hard_wav.py", "{f}", "10", "1", "sn"], SN),
     ("hard 3 dB, AGC", ["make_hard_wav.py", "{f}", "3", "1", "sn"], SN),
     ("wrong note F", ["make_hard_wav.py", "{f}", "6", "1", "wrong"], WRONG),
+    # v16: this case once counted the ringing tail of D D as a third D in CI (timing dependent), so it runs three times
+    ("wrong note F, 2nd", ["make_hard_wav.py", "{f}", "6", "1", "wrong"], WRONG),
+    ("wrong note F, 3rd", ["make_hard_wav.py", "{f}", "6", "1", "wrong"], WRONG),
     ("noise only", ["make_hard_wav.py", "{f}", "0", "1", "silence"], []),
 ]
 
