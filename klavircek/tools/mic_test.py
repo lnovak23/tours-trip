@@ -22,5 +22,7 @@ with sync_playwright() as p:
     pg.click(f'.les[data-i="{lesson}"]'); pg.wait_for_timeout(int(secs * 1000))
     print("ms, note, rms, noise floor")
     for e in pg.evaluate("window.L||[]"): print(e)
+    # v16 listening log, shown by run_tests.py when a case fails
+    for x in pg.evaluate("window.klLog?klLog().LG:[]"): print("LOG", x)
     print("progress:", pg.evaluate("document.querySelector('#pg').style.width"), "errors:", errs)
     b.close()

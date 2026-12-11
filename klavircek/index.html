@@ -169,6 +169,7 @@ body.xmas .xmsg{display:block}
       <label><input type="checkbox" id="rhy"><span id="rhyl"></span></label>
       <label><input type="checkbox" id="caps"><span id="capsl"></span></label>
       <h3 id="hhelp"></h3><div id="help"></div>
+      <h3 id="hlg"></h3><p id="lgp"></p><button class="pri" id="lgsend"></button><button id="lgclr"></button>
       <h3 id="hdiag"></h3><pre id="dbgt"></pre><button id="recb"></button><button class="pri" id="sendb" style="display:none"></button>
     </div>
   </main>
@@ -226,7 +227,7 @@ const T={
   xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam … {n} s',send:'📤 Pošlji posnetek',
   upd:'🔄 Nova verzija v{n}: tapni za posodobitev',free:'🎹 Kaj slišiš? Igraj karkoli',freeT:'Kaj slišiš?',freeSay:'Zaigraj katerokoli tipko.',freeHeard:'Slišim {x}.',freeHint:'Pokažem ime note in kje je v notah.',
   cal1:'Bodi čisto tiho …',cal2:'Zdaj zaigraj eno tipko na klaviaturi.',cal3:'Odlično, slišim {x}! Mikrofon je pripravljen.',cal4:'Ne slišim tipke. Povečaj glasnost klaviature ali približaj iPad in poskusi znova.',calOk:'V redu',calNo:'Zapri',
-  parent:'za starše ⚙',htrb:'Ko ne sliši',hlog:'Dnevnik vaje',hset:'Nastavitve',hhelp:'Pomoč',hdiag:'Diagnostika',sens:'Občutljivost',rhy:'Namigi za ritem (drži dlje, malo hitreje)',caps:'Velike tiskane črke za otroka',
+  parent:'za starše ⚙',htrb:'Ko ne sliši',hlog:'Dnevnik vaje',hset:'Nastavitve',hhelp:'Pomoč',hdiag:'Diagnostika',hlg:'Dnevnik poslušanja',lgsend:'📤 Pošlji dnevnik',lgclr:'Počisti',lgp:'Ko aplikacija ne sliši pravih not, po vaji tapni Pošlji dnevnik in ga pošlji po pošti ali AirDropu. Med vajo lahko tapneš krogec Slišim: tako v dnevnik označiš trenutek, ko ni slišalo. Zapisov: {n}.',sens:'Občutljivost',rhy:'Namigi za ritem (drži dlje, malo hitreje)',caps:'Velike tiskane črke za otroka',
   trb:'<ul><li><b>Na vrhu piše »Igraj na zaslonu«:</b> mikrofon ni vklopljen. Tapni ta napis ali »Pripravi mikrofon« na začetnem zaslonu.</li><li><b>Prikaže se »Tapni tukaj«:</b> iPad je ustavil zvok. En dotik ga zažene.</li><li><b>Ne zazna tipke:</b> povečaj glasnost Casia, iPad naj bo največ pol metra od zvočnikov, ton Piano (brez vibrata). Nato »Nastavi znova«.</li><li><b>Pogovor ob klaviaturi:</b> govor vaje ne premakne; zazna se le stalen ton tipke. Če se vseeno zgodi, zmanjšaj občutljivost za 1.</li><li><b>Stara verzija:</b> spodaj piše številka verzije. Ko je na voljo nova, se na vrhu pokaže zelen gumb.</li></ul>',
   logH:['Dan','Minut','Dokončane vaje','Napake'],logNone:'Še ni zapisane vaje.',
   rShort:'🐢 Prejšnjo noto drži malo dlje.',rLong:'🐇 Malo hitreje.',
@@ -250,7 +251,7 @@ const T={
   xmas:'🎄 Merry Christmas! 🎄',tap:'👆 Tap here to start listening',rec:'● Record 15 s',recing:'Recording … {n} s',send:'📤 Send recording',
   upd:'🔄 New version v{n}: tap to update',free:'🎹 What do you hear? Play anything',freeT:'What do you hear?',freeSay:'Play any key.',freeHeard:'I hear {x}.',freeHint:'I show the note name and where it sits on the staff.',
   cal1:'Stay completely quiet …',cal2:'Now play one key on the keyboard.',cal3:'Great, I hear {x}! The microphone is ready.',cal4:'I cannot hear a key. Turn the keyboard up or move the iPad closer and try again.',calOk:'OK',calNo:'Close',
-  parent:'for parents ⚙',htrb:'When it does not hear',hlog:'Practice log',hset:'Settings',hhelp:'Help',hdiag:'Diagnostics',sens:'Sensitivity',rhy:'Rhythm hints (hold longer, a bit faster)',caps:'Capital letters for the child',
+  parent:'for parents ⚙',htrb:'When it does not hear',hlog:'Practice log',hset:'Settings',hhelp:'Help',hdiag:'Diagnostics',hlg:'Listening log',lgsend:'📤 Send log',lgclr:'Clear',lgp:'When the app does not hear the right notes, tap Send log after practice and send it by mail or AirDrop. During practice you can tap the I hear circle to mark the moment it did not hear. Entries: {n}.',sens:'Sensitivity',rhy:'Rhythm hints (hold longer, a bit faster)',caps:'Capital letters for the child',
   trb:'<ul><li><b>The top says "Play on the screen":</b> the microphone is off. Tap that label or "Set up microphone" on the start screen.</li><li><b>"Tap here" appears:</b> the iPad paused audio. One tap restarts it.</li><li><b>A key is not detected:</b> turn the Casio up, keep the iPad within half a metre of the speakers, use the Piano tone (no vibrato). Then "Set up again".</li><li><b>Talking at the keyboard:</b> speech does not move the lesson; only a steady key tone counts. If it still happens, lower the sensitivity by 1.</li><li><b>Old version:</b> the version number is at the bottom. When a new one is out, a green button appears at the top.</li></ul>',
   logH:['Day','Minutes','Lessons finished','Wrong notes'],logNone:'No practice recorded yet.',
   rShort:'🐢 Hold the previous note a bit longer.',rLong:'🐇 A bit faster.',
@@ -285,7 +286,7 @@ const LES=[
 const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10,11,12,13]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=15;
+const VER=16;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -303,7 +304,7 @@ function tone(m,when,dur){const a=AC(),t0=a.currentTime+(when||0),f=440*2**((m-6
 
 /* ---------- microphone + pitch ---------- */
 let accT=0,an=null,buf=null,micOn=false,micErr='',armed=true,lastAcc=-1,rms=0,stream=null,src=null,starting=false,zeroT=0,oh=[],onPk=0,accPk=0,onT=0,rec=null;
-let floor=0.002,clar=0,freq=0,run=[],lastV=0,onSame=true;
+const LOOP_MS=15;let armPk=0,armBase=1,floor=0.002,clar=0,freq=0,run=[],lastV=0,onSame=true;
 const thr=()=>Math.max(0.00012,floor*(1.3+(10-sens)*0.35));
 function track(x){if(x<floor)floor=floor*.7+x*.3;else floor+=(x-floor)*.0003}
 function detect(b,sr){const n=b.length;let s2=0,mean=0;for(let i=0;i<n;i++)mean+=b[i];mean/=n;
@@ -329,6 +330,11 @@ function steady(now,dur){if(!run.length||now-run[0].t<dur)return false;let lo=1e
  for(const f of run)if(now-f.t<=dur){k++;sum+=f.c;if(!first)first=f;if(f.c<lo)lo=f.c;if(f.c>hi)hi=f.c}
  if(k<5)return false;const mean=sum/k;
  return hi-lo<=.15&&Math.abs(mean-Math.round(mean))<=.25&&cor(first.sp,run[run.length-1].sp)>=.9}
+/* for the listening log: which steady() check a note failed */
+function steadyWhy(now,dur){if(!run.length)return 'none';if(now-run[0].t<dur)return 'short'+Math.round(now-run[0].t);let lo=1e9,hi=-1e9,first=null,k=0,sum=0;
+ for(const f of run)if(now-f.t<=dur){k++;sum+=f.c;if(!first)first=f;if(f.c<lo)lo=f.c;if(f.c>hi)hi=f.c}
+ if(k<5)return 'frames'+k;const mean=sum/k,d=mean-Math.round(mean),c=cor(first.sp,run[run.length-1].sp);
+ return hi-lo>.15?'wobble'+Math.round((hi-lo)*100):Math.abs(d)>.25?'tune'+Math.round(d*100):c<.9?'timbre'+c.toFixed(2):'ok'}
 /* Second path, only for the note the lesson expects: look at that note's own harmonics in the spectrum.
    A key's harmonics sit still (within 15 cents of the tuned pitch, within 20 cents of each other, not getting louder); a voice's harmonics wander. This finds the key
    even while someone talks over it. It needs the 1st or 2nd harmonic, so a G (whose 2nd harmonic is C's 3rd) is not taken for a C. */
@@ -353,7 +359,7 @@ function noteE(d,m){const hz=ac.sampleRate/an.fftSize,f0=440*2**((m-69)/12);let 
 function newer(m){if(!accDb)return true;if(!curDb)curDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(curDb);return noteE(curDb,m)>2.5*noteE(accDb,m)}
 const thAt=(now,a,b)=>{const v=th.filter(([t])=>now-t>=a&&now-t<=b).map(x=>x[1]);return v.length?Math.min(...v):0};
 const thNow=()=>th.length?th[th.length-1][1]:0;
-function harmSteady(now,dur){if(!hh.length||now-hh[0].t<dur)return false;const w=hh.filter(f=>now-f.t<=dur);if(w.length<5)return false;
+function harmSteady(now,dur){if(!hh.length||now-hh[0].t<dur)return false;const w=hh.filter(f=>now-f.t<=dur);if(w.length<3)return false;
  for(let ci=0;ci<w[0].cands.length;ci++){if(!w[0].cands[ci])continue;let n=0,low=false;
   for(let k=0;k<6;k++){const v=w.map(f=>f.cands[ci]&&f.cands[ci][k]);if(v.some(x=>!x))continue;
    const cs=v.map(x=>x.c),mean=cs.reduce((a,b)=>a+b,0)/cs.length,dl=v[v.length-1].l-v[0].l;
@@ -363,16 +369,16 @@ function harmSteady(now,dur){if(!hh.length||now-hh[0].t<dur)return false;const w
 /* iOS: the AudioContext is made after the stream is granted (an earlier one can deliver silence).
    If it then stays suspended or silent, a big button asks for one tap, which rebuilds it inside a user gesture. */
 function wire(){try{if(ac)ac.close()}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();
- src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;src.connect(an);buf=new Float32Array(an.fftSize);
+ src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;src.connect(an);buf=new Float32Array(an.fftSize);lgWire();
  return ac.resume().catch(()=>{})}
 async function startMic(){if(micOn||starting)return;starting=true;AC();
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoMic'};
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
-  await wire();micOn=true;micErr='';zeroT=performance.now();loop()}
- catch(e){micOn=false;micErr=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'blocked':'nomic'}
+  await wire();micOn=true;micErr='';zeroT=performance.now();lg(`mic on, audio ${ac.state}, ${ac.sampleRate} Hz`);loop()}
+ catch(e){lg('mic error '+(e&&e.name));micOn=false;micErr=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'blocked':'nomic'}
  starting=false;paintMic()}
 function needTap(on){const d=on&&micOn?'grid':'none';if($('#tap').style.display!==d)$('#tap').style.display=d}
-$('#tap').onclick=async()=>{needTap(false);if(stream){await wire();zeroT=performance.now()}};
+$('#tap').onclick=async()=>{needTap(false);lg('tap-to-listen button pressed');if(stream){await wire();zeroT=performance.now()}};
 /* level over the newest 1024 samples (about 20 ms): used to see a new key press (onset) */
 function shortRms(){let s=0;for(let i=buf.length-1024;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/1024)}
 function target(){return playing()&&!free&&notes[idx]?notes[idx].m%12:-1}
@@ -382,38 +388,47 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
  $('#lvl3').style.width=Math.min(100,Math.max(0,Math.log(rms/floor)/Math.log(30))*100)+'%';
  if(dbgOn)paintDbg(f);
  const r=shortRms();oh.push([now,r]);while(oh.length&&now-oh[0][0]>150)oh.shift();
- if(now<quietUntil){run=[];armed=false;lastAcc=-1;requestAnimationFrame(loop);return}
+ lgLoop++;if(now<quietUntil){run=[];armed=false;lastAcc=-1;lgFrame(now,-1,'appsound');setTimeout(loop,LOOP_MS);return}
  const tg=target(),mf=f>0?69+12*Math.log2(f/440):-1;let m=mf>0?Math.round(mf):-1;
  /* clarity 0.45 to 0.55 counts only for the note the lesson expects; anything else needs 0.55. Below A3 is a voice, not a lesson note. */
- if(m>0&&(clar<.55&&m%12!==tg||m<57||m>96))m=-1;
+ let why=rms<thr()?'':f<0?'nopitch':'';
+ if(m>0&&(clar<.55&&m%12!==tg||m<57||m>96)){why=m<57||m>96?'range':'clarity';m=-1}
  const pc=m%12;
  if(m>0){if(!run.length||run[run.length-1].pc!==pc)run=[];run.push({t:now,c:mf,pc,sp:spectrum(buf)});lastV=now;while(run.length>2&&now-run[1].t>320)run.shift()}
  else if(now-lastV>60)run=[];
  let stable=m>0&&steady(now,tg<0||pc===tg?110:200);
  const tm=tg>=0?notes[idx].m:-1;if(tm>0&&rms>=thr())harmFrame(now,tm);else hh=[];
  /* the expected note heard through talking: only when nothing else is clearly being played */
- if(!stable&&tm>0&&!(m>0&&pc!==tg&&steady(now,110))&&harmSteady(now,110)){m=tm;stable=true}
+ let via=stable?'pitch':'';if(m>0&&!stable)why='unsteady:'+steadyWhy(now,tg<0||pc===tg?110:200);
+ if(!stable&&tm>0&&!(m>0&&pc!==tg&&steady(now,110))&&harmSteady(now,110)){m=tm;stable=true;via='harmonics';why=''}
  const pcx=m%12;
  if(!armed&&now-accT>160){
   const old=oh.filter(([tt])=>now-tt>40&&now-tt<130).map(x=>x[1]),base=old.length?Math.min(...old):r,fs=oh.filter(([tt])=>now-tt>=20&&now-tt<=50).map(x=>x[1]),fast=fs.length?Math.min(...fs):0;
   const samePc=!run.length||run[run.length-1].pc===lastAcc%12;
   /* a new press of the same key is fast (the level jumps within 20 to 50 ms); a held note that swells and fades (beating strings) rises slowly */
   const onset=r>base*2&&rms>thr()&&(!samePc||r>fast*1.8);
-  if(m<0&&rms<thr()*1.2){armed=true;run=[];hh=[];needH=0}else if(onset){const again=tg>=0&&tg===lastAcc%12;armed=true;onPk=r;onT=now;onSame=samePc||again;if(onSame){run=[];hh=[]}needH=again?Math.max(1e-9,thAt(now,40,160)):0}else if(stable&&pcx!==lastAcc%12&&newer(m))armed=true}
+  if(m<0&&rms<thr()*1.2){armed=true;lgArm='silence';armBase=Math.max(r,1e-9);armPk=r;run=[];hh=[];needH=0}else if(onset){const again=tg>=0&&tg===lastAcc%12;armed=true;lgArm='onset';lgOnset(now,r,base);onPk=r;onT=now;onSame=samePc||again;if(onSame){run=[];hh=[]}needH=again?Math.max(1e-9,thAt(now,40,160)):0}else if(stable&&pcx!==lastAcc%12){if(newer(m)){armed=true;lgArm='newnote'}else why='notNewer'}}
  if(now-accT<120)accPk=Math.max(accPk,r);
- /* a click or knock is short: if the level falls back right after the onset, it was not a key press */
- if(armed&&onPk){onPk=Math.max(onPk,r);if(r<onPk*.4){armed=false;onPk=0}
+ /* loudest moment since re-arming: after silence there is no onset peak, and the level at the moment the note turns steady has already decayed */
+ if(armed){if(m>0&&pcx===lastAcc%12)armPk=Math.max(armPk,r)}else armPk=0;
+ /* only a real new attack counts: at least twice the level at re-arming (a short dip in a ringing tail followed by its swell does not),
+    measured only on frames that hear this note (a click or knock has no pitch) */
+ const newPk=armPk>armBase*2?armPk:0;
+ /* a click or knock is short and has no pitch: if the level falls back right after the onset, it was not a key press.
+    A Casio note also falls below 40% of its attack within about 170 ms, so once a steady pitch has been heard for 40 ms it is a note, not a knock (v16). */
+ if(armed&&onPk){onPk=Math.max(onPk,r);if(r<onPk*.4&&!(run.length>=3&&now-run[0].t>=40)){armed=false;onPk=0;lgEv(now,'clickDrop');why='clickDrop'}
   /* right after a new press of the same key the analysis window still holds the previous note: start measuring when it is filled.
      A different note is already being measured, so its run is kept (legato playing stays fast). */
   else if(now-onT<50&&onSame){run=[];hh=[];stable=false}
   /* the same key again while someone talks: the note's own harmonics must jump up within 200 ms, otherwise it was the voice */
-  if(armed&&needH){if(thNow()>needH*1.6)needH=0;else if(now-onT>200){armed=false;onPk=0;needH=0}else stable=false}}
+  if(armed&&needH){if(thNow()>needH*1.6)needH=0;else if(now-onT>200){armed=false;onPk=0;needH=0;lgEv(now,'needHtimeout');why='needHtimeout'}else{stable=false;if(!why)why='needH'}}}
  if(cal)calStep(m,stable,now);
  /* the same key again: not sooner than 300 ms, and about as loud as last time, because Casio keys have no touch response and a weaker repeat is the old note's tail */
  /* when the lesson wants another note, a repeat of the last one would be a wrong note: ask for a full-strength press (80%), so a swelling held key is not marked wrong */
- if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,r)<accPk*(tg===pcx?.6:.8)))stable=false;
- if(armed&&stable){armed=false;accPk=Math.max(onPk,r);onPk=0;if(!accDb)accDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(accDb);accT=performance.now();lastAcc=m;onNote(m,true)}
- requestAnimationFrame(loop)}
+ if(pcx===lastAcc%12&&(now-accT<300||Math.max(onPk,newPk,r)<accPk*(tg===pcx?.6:.8))){if(stable)why=now-accT<300?'repeatSoon':'repeatQuiet'+Math.round(Math.max(onPk,newPk,r)/accPk*100);stable=false}
+ if(stable&&!armed&&!why)why='notArmed';lgFrame(now,mf,why,stable,via);
+ if(armed&&stable){armed=false;accPk=Math.max(onPk,r);onPk=0;if(!accDb)accDb=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(accDb);accT=performance.now();lgAcc(now,m,tg,via);lastAcc=m;onNote(m,true)}
+ setTimeout(loop,LOOP_MS)}
 function paintMic(){['#chip0','#chip1'].forEach(s=>{const c=$(s);c.classList.toggle('on',micOn);c.classList.toggle('bad',!micOn&&!!micErr);
   c.querySelector('span').textContent=micOn?t('chipOn'):s==='#chip1'?t('chipOff'):t('chipNo')});
  document.body.classList.toggle('nomic',!micOn);
@@ -523,7 +538,7 @@ function open(i){if(!micOn)startMic();wake();stopListen();cur=i;free=false;save(
   notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],lys:p[4]||'',fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
  buildKb(lessonKeys(notes));idx=0;wrong=0;okCount=0;helpUntil=-1;lastThumb=null;buildHands();document.body.classList.toggle('xmas',!!l.xm);document.body.classList.toggle('lv3',level(i)===3);if(l.xm)buildTree();
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=`${i+1}. ${l[lang]}`;$('#heard1').textContent='–';$('#heard1').className='';$('#heardl').textContent=t('heard');
- $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();setFb('','');draw();scrollTo(0,0)}
+ $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();setFb('','');draw();scrollTo(0,0);lgFr=[];lgAu=[];lg(`=== lesson ${i+1} ${l.sl}: ${notes.map(n=>nn(n.m)).join(' ')}`)}
 const fingerOf=n=>n?n.fg||(LES[cur].f&&FING[n.m])||0:0;
 function setFb(txt,cls){const e=$('#fbk');e.textContent=txt;e.className=cls||''}
 function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%';
@@ -577,7 +592,7 @@ function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
   if(!free&&fingerOf(n))g+=`<text x="${x}" y="19" text-anchor="middle" font-size="${isCur?24:20}" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.sh?'✋':''}${fingerOf(n)}</text>`;
   g+='</g>'});
  $('#staff').innerHTML=g}
-function onNote(m,fromMic){if(!playing())return;
+function onNote(m,fromMic){if(!playing())return;if(!fromMic)lg(`screen key ${nn(m)}, expected ${notes[idx]?nn(notes[idx].m):'-'}`);
  const hb=$('#heard1');
  if(free){const mm=fromMic?near(m,null):m;if(G.x(mm)!=null)flash(mm,'ok');$('#bigl').textContent=nn(m);$('#big').style.setProperty('--c',colOf(m));$('#bigf').textContent='';
   pop();hb.textContent=nn(m);hb.className='ok';$('#act').textContent=fill(t('freeHeard'),{x:nn(m)});
@@ -608,7 +623,7 @@ $('#listen').onclick=()=>{if(demo){stopListen();return}const n0=notes[idx]||note
  notes.forEach(n=>{if(n.ph!==ph)return;tone(n.m,when,n.d*q*1.1);const m=n.m,d=n.d*q*1000;timers.push(setTimeout(()=>flash(m,'demo',Math.max(250,d-40)),when*1000));when+=n.d*q});
  timers.push(setTimeout(stopListen,when*1000+300))};
 $('#again').onclick=()=>{stopListen();idx=0;wrong=0;okCount=0;helpUntil=-1;prevT=0;units=[];$('#rh').textContent='';setFb('','');draw()};
-function goHome(){stopListen();if(!free&&idx<notes.length)addLog(false);free=false;document.body.classList.remove('free','xmas','lv3');$('#play').style.display='none';$('#home').style.display='block';home();scrollTo(0,0)}
+function goHome(){lgFreeze();stopListen();if(!free&&idx<notes.length)addLog(false);free=false;document.body.classList.remove('free','xmas','lv3');$('#play').style.display='none';$('#home').style.display='block';home();scrollTo(0,0)}
 $('#back').onclick=goHome;
 $('#ovagain').onclick=()=>{lesT=Date.now();$('#ov').style.display='none';open(cur)};
 $('#ovnext').onclick=()=>{$('#ov').style.display='none';open(cur+1)};
@@ -625,6 +640,48 @@ function buildTree(){let g=`<rect x="66" y="150" width="18" height="20" rx="3" f
  $('#tree').innerHTML=g}
 function lightTree(){$$('#tree .lt').forEach((c,i)=>{const on=i<idx;c.classList.toggle('on',on);c.setAttribute('fill',on?c.style.color:'#3a4466')});
  const tp=$('#tree .top');if(tp)tp.classList.toggle('lit',idx>=notes.length)}
+
+/* ---------- listening log: what the microphone heard and why a note did or did not count, for the parent to send ---------- */
+/* Events go to LG (kept in localStorage over reloads, last 4000 lines). A frame trace (every analysis step while there is sound)
+   and the microphone audio are kept for the last 25 s; when a lesson is left both are frozen, so Send gives the end of the last lesson. */
+const LG=[],LG0=performance.now(),LGK='pk-lglog';let lgPrev=[];try{lgPrev=(localStorage.getItem(LGK)||'').split('\n').filter(Boolean).slice(-3000)}catch(e){}
+let lgFr=[],lgFrOld=null,lgAu=[],lgAuOld=null,lgAuSr=48000,lgSp=null,lgB=null,lgArm='start',lgLoop=0,lgRaf=0,lgMark=0;
+const lgT=now=>((now-LG0)/1000).toFixed(2),nno=m=>nn(m)+(Math.floor(m/12)-1);
+function lg(x){LG.push(new Date().toTimeString().slice(0,8)+' '+lgT(performance.now())+' '+x);if(LG.length>4000)LG.splice(0,500)}
+function lgSave(){try{localStorage.setItem(LGK,lgPrev.concat(LG).slice(-4000).join('\n'))}catch(e){}}
+setInterval(lgSave,10000);document.addEventListener('visibilitychange',()=>{lg('app '+document.visibilityState);if(document.visibilityState==='hidden')lgSave()});
+(function rc(){lgRaf++;requestAnimationFrame(rc)})();
+/* every 10 s in a lesson: analysis steps and screen frames per second (Low Power Mode halves the screen rate), audio state, levels */
+setInterval(()=>{if(micOn&&playing()&&!free)lg(`stat analysis ${lgLoop/10}/s screen ${lgRaf/10}/s audio ${ac&&ac.state} noise ${floor.toFixed(5)} thr ${thr().toFixed(5)} sens ${sens} step ${idx+1}/${notes.length} expected ${notes[idx]?nno(notes[idx].m):'-'}`);lgLoop=0;lgRaf=0},10000);
+function lgWire(){try{lgAuSr=ac.sampleRate;lgSp=ac.createScriptProcessor(4096,1,1);const g=ac.createGain();g.gain.value=0;src.connect(lgSp);lgSp.connect(g);g.connect(ac.destination);
+ lgSp.onaudioprocess=e=>{lgAu.push(new Float32Array(e.inputBuffer.getChannelData(0)));while(lgAu.length*4096>lgAuSr*25)lgAu.shift()}}catch(e){lg('no audio copy: '+e)}}
+/* one line per sound: from when the level rises over the threshold (or a new press) until it falls back */
+function lgEnd(now){const b=lgB;lgB=null;if(!b||b.fr<2)return;
+ const ns=Object.entries(b.n).sort((a,c)=>c[1]-a[1]).slice(0,4).map(([k,v])=>k+'×'+v).join(' ')||'-',ws=Object.entries(b.why).sort((a,c)=>c[1]-a[1]).slice(0,5).map(([k,v])=>k+'×'+v).join(' ');
+ lg(`sound ${Math.round(now-b.t)}ms peak ${(b.pk/floor).toFixed(0)}x noise, heard ${ns}, longest steady ${Math.round(b.st)}ms, ${b.acc.length?'counted '+b.acc.join(' '):'NOT COUNTED'}${ws?' | why not: '+ws:''} | expected ${b.exp}`)}
+function lgOnset(now,r,base){lgEnd(now);lg(`press: level ${(r/Math.max(base,1e-9)).toFixed(1)}x in 0.1 s`)}
+function lgEv(now,x){lg(x);if(lgB)lgB.why[x]=(lgB.why[x]||0)+1}
+function lgAcc(now,m,tg,via){const ok=tg<0||m%12===tg,x=(ok?'✓ ':'✗ ')+nno(m);if(lgB)lgB.acc.push(x);
+ lg(`${x} counted${tg>=0?', expected '+nn(tg):''}, via ${via}, armed by ${lgArm}, ${lgB?Math.round(now-lgB.t)+'ms after sound start':''}`)}
+function lgFrame(now,mf,why,stable,via){const loud=rms>=thr();
+ if(loud&&!lgB)lgB={t:now,pk:0,n:{},why:{},st:0,fr:0,acc:[],q:0,exp:notes[idx]&&playing()&&!free?nno(notes[idx].m):'-'};
+ if(lgB){lgB.fr++;lgB.pk=Math.max(lgB.pk,rms);if(mf>0){const k=nno(Math.round(mf));lgB.n[k]=(lgB.n[k]||0)+1}if(why)lgB.why[why.replace(/\d+(\.\d+)?$/,'')]=(lgB.why[why.replace(/\d+(\.\d+)?$/,'')]||0)+1;
+  if(run.length)lgB.st=Math.max(lgB.st,now-run[0].t);if(!loud){if(!lgB.q)lgB.q=now;else if(now-lgB.q>150)lgEnd(now)}else lgB.q=0}
+ if(loud||stable){lgFr.push(`${lgT(now)} ${(rms/floor).toFixed(1)}x ${mf>0?nno(Math.round(mf))+(Math.round((mf-Math.round(mf))*100)>=0?'+':'')+Math.round((mf-Math.round(mf))*100):'-'} c${clar.toFixed(2)} ${armed?'A':'-'}${stable?'S':'-'} ${via||''} ${why||''}`);if(lgFr.length>1500)lgFr.splice(0,300)}}
+function lgFreeze(){if(lgFr.length){lgFrOld=lgFr;lgFr=[]}if(lgAu.length){lgAuOld=lgAu;lgAu=[]}lgEnd(performance.now());lg('left lesson');lgSave()}
+/* the parent taps the "I hear" circle when a right note was not counted */
+$('.heard').addEventListener('click',()=>{lgMark++;lg(`##### PARENT MARK ${lgMark}: not heard (expected ${notes[idx]?nno(notes[idx].m):'-'})`);const h=$('.heard');h.style.outline='4px solid #e5484d';setTimeout(()=>h.style.outline='',400)});
+$('#lgsend').onclick=()=>{lgSave();const fr=lgFr.length?lgFr:lgFrOld||[],au=lgAu.length?lgAu:lgAuOld,st=new Date().toISOString().slice(0,16).replace(/:/g,'');
+ const head=[`Klavirček v${VER} listening log ${new Date().toString()}`,navigator.userAgent,`sensitivity ${sens}, noise ${floor.toFixed(5)}, threshold ${thr().toFixed(5)}, audio ${ac?ac.state+' '+ac.sampleRate+' Hz':'off'}`,
+  'why codes: nopitch, clarity (pitch unclear), range (below A3 / above C7), unsteady:short/framesN/wobble/tune/timbre, notNewer (different note but its harmonics were already there), clickDrop (level fell to 40% of the press: taken as a knock), needH/needHtimeout (same note again but its harmonics did not jump), repeatSoon (<300 ms), repeatQuietN (N% of last press), notArmed (no new press, no silence since last count), appsound',
+  'frame: time, level x noise, note+cents, clarity, A=armed S=steady, path, why',''];
+ const txt=head.concat(['--- earlier sessions ---'],lgPrev,['--- this session ---'],LG,['','--- frames, last 25 s of the last lesson ---'],fr).join('\n');
+ const files=[new File([txt],`klavircek-dnevnik-${st}.txt`,{type:'text/plain'})];if(au&&au.length)files.push(new File([wav(au,lgAuSr)],`klavircek-zvok-${st}.wav`,{type:'audio/wav'}));
+ if(navigator.canShare&&navigator.canShare({files}))navigator.share({files}).catch(()=>{});
+ else files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()})};
+$('#lgclr').onclick=()=>{LG.length=0;lgPrev=[];lgFrOld=null;lgAuOld=null;lgSave();paintParent()};
+window.klLog=()=>({LG,fr:lgFrOld||lgFr,au:(lgAuOld||lgAu).length});/* for tools/ui_test.py */
+lg(`=== start v${VER} ${new Date().toString()} | ${navigator.userAgent}`);
 
 /* ---------- diagnostics ---------- */
 let dbgOn=false,dbgT=0,recFile=null;
@@ -667,7 +724,7 @@ function addLog(fin){const k=new Date().toISOString().slice(0,10),L=load('pk-log
  Object.keys(L).sort().slice(0,-60).forEach(x=>delete L[x]);save('pk-log',L);lesT=Date.now()}
 function paintParent(){const L=load('pk-log',{}),ks=Object.keys(L).sort().reverse().slice(0,14),H=t('logH');
  $('#log').innerHTML=ks.length?`<table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${ks.map(k=>`<tr><td>${new Date(k).toLocaleDateString(lang==='sl'?'sl-SI':'en-GB',{weekday:'short',day:'numeric',month:'numeric'})}</td><td>${Math.round(L[k].s/60)}</td><td>${L[k].l}</td><td>${L[k].w}</td></tr>`).join('')}</table>`:`<p>${t('logNone')}</p>`;
- ['htrb','hlog','hset','hhelp','hdiag'].forEach(x=>$('#'+x).textContent=t(x));$('#trb').innerHTML=t('trb');$('#rhyl').textContent=t('rhy');$('#capsl').textContent=t('caps');$('#help').innerHTML=t('help');
+ ['htrb','hlog','hset','hhelp','hdiag','hlg','lgsend','lgclr'].forEach(x=>$('#'+x).textContent=t(x));$('#lgp').textContent=fill(t('lgp'),{n:LG.length});$('#trb').innerHTML=t('trb');$('#rhyl').textContent=t('rhy');$('#capsl').textContent=t('caps');$('#help').innerHTML=t('help');
  $('#rhy').checked=load('pk-rhy',false);$('#caps').checked=load('pk-caps',true);$('#sensv').textContent=sens}
 $('#rhy').onchange=e=>save('pk-rhy',e.target.checked);
 const setCaps=()=>document.body.classList.toggle('caps',load('pk-caps',true));setCaps();

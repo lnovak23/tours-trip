@@ -1,5 +1,6 @@
 """Held keys that ring: two slightly detuned strings per note (the level swells and fades), a long decay and room echo.
-Usage: python3 make_held_wav.py out.wav "60 62+64*0.3" hold_s gap_s beat_hz
+Usage: python3 make_held_wav.py out.wav "60 62+64*0.3" hold_s gap_s beat_hz [decay=1.5]
+Decay 6 is close to the real Casio SA-80: the level falls below 40% of the attack within about 170 ms.
 A token 62+64*0.3 is two keys pressed together, the second one quieter (a finger resting on the next key)."""
 import sys,wave,numpy as np
 SR=48000;rng=np.random.default_rng(1)
@@ -20,12 +21,12 @@ def room(y):
     ir+=rng.normal(0,1,len(ir))*np.exp(-np.arange(len(ir))/SR*14)*.03
     n=len(y)+len(ir);F=1<<(n-1).bit_length()
     return np.fft.irfft(np.fft.rfft(y,F)*np.fft.rfft(ir,F),F)[:len(y)]
-seq=sys.argv[2].split();hold=float(sys.argv[3]);gap=float(sys.argv[4]);beat=float(sys.argv[5])
+seq=sys.argv[2].split();hold=float(sys.argv[3]);gap=float(sys.argv[4]);beat=float(sys.argv[5]);dec=float(sys.argv[6]) if len(sys.argv)>6 else 1.5
 parts=[np.zeros(SR)]
 for tok in seq:
     y0=0
     for j,x in enumerate(tok.split('+')):
-        m,_,g=x.partition('*');y0=y0+note(int(m),hold,beat)*(float(g) if g else 1)
+        m,_,g=x.partition('*');y0=y0+note(int(m),hold,beat,dec)*(float(g) if g else 1)
     parts+=[y0,np.zeros(int(SR*gap))]
 parts.append(np.zeros(SR*3))
 y=room(np.concatenate(parts));y=y/np.abs(y).max()*.3+rng.normal(0,.001,len(y))
