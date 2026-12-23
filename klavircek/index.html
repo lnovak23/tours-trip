@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Look: warm paper, navy ink, one coral accent. Note colours stay (they match the stickers), but every coloured mark also carries a letter, number or shape. */
-:root{--bg:#fbf5ea;--paper:#fffdf8;--card:#f3e9d6;--ink:#1d2340;--mut:#5d6079;--acc:#e5484d;--ok:#1f9d55;--amber:#f5a524;--line:#1d2340;--skin:#f6d2b4;--skin2:#a8694a;--sh:0 2px 0 rgba(29,35,64,.12),0 6px 18px rgba(29,35,64,.08)}
+:root{--bg:#fbf5ea;--paper:#fffdf8;--card:#f3e9d6;--ink:#1d2340;--mut:#5d6079;--acc:#e5484d;--ok:#1f9d55;--amber:#f5a524;--line:#1d2340;--sh:0 2px 0 rgba(29,35,64,.12),0 6px 18px rgba(29,35,64,.08)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -46,7 +46,7 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 .hero h2{font-size:clamp(32px,4.6vw,46px);font-weight:700;margin:12px 0 8px}
 .hero p{margin:0 0 20px;font-size:21px;color:var(--mut)}
 .go{font-size:28px;padding:16px 34px;min-height:72px;border-radius:24px}
-.hero svg{width:100%;height:auto;display:block}
+.hero{overflow:hidden}.hero>div:last-child{align-self:end;margin-bottom:calc(-1*clamp(18px,3vw,30px))}.hero svg{width:100%;height:auto;display:block}
 .sec{font-size:20px;color:var(--mut);font-weight:600;margin:28px 0 10px}
 .grp{margin-bottom:6px}.grp h3{font-size:16px;color:var(--mut);font-weight:500;margin:12px 0 8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
@@ -60,7 +60,7 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 #foot{cursor:pointer}#foot u{color:var(--acc);text-decoration:none;font-weight:600}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.setup>button{grid-row:auto;grid-column:auto}}
 /* ---------- play ---------- */
-#play{display:none;max-width:1180px;margin:0 auto;padding:8px max(2.4vw,10px) 12px;min-height:100dvh;flex-direction:column;gap:6px;position:relative;z-index:1}
+#play{display:none;max-width:1180px;margin:0 auto;padding:8px max(2.4vw,10px) 0;min-height:100dvh;flex-direction:column;gap:6px;position:relative;z-index:1}
 .bar{display:flex;gap:12px;align-items:center}
 .bar h2{font-size:clamp(20px,2.6vw,26px);font-weight:700;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #back{min-width:56px;font-size:24px;padding:8px 14px}
@@ -70,16 +70,17 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 .staff{width:100%;height:clamp(92px,15vh,150px);display:block}
 .coach{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr) auto;grid-template-areas:"big say mus heard";gap:14px;align-items:center;min-height:112px;padding:4px 2px}
 .bigw{grid-area:big;display:flex;gap:10px;align-items:center}.say{grid-area:say}.mus{grid-area:mus;min-width:0}.coach .heard{grid-area:heard}
-.mus .lyric{margin:0;min-height:22px;font-size:17px}.mus .staff{height:clamp(84px,16vh,140px)}
+.mus .lyric{margin:0;height:24px;line-height:24px;font-size:18px;white-space:nowrap}.mus .staff{height:clamp(100px,18vh,160px)}
 .big{position:relative;width:100px;height:100px;border-radius:26px;display:grid;place-items:center;font-size:58px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--c,#888) 22%,#fff);border:5px solid var(--c,#888);transition:transform .15s}
 .big.pop{transform:scale(1.1)}
 .fbadge{position:absolute;right:-12px;bottom:-12px;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-size:26px;display:grid;place-items:center;border:3px solid var(--bg)}
 .fbadge:empty{display:none}
 .say{display:grid;gap:2px;align-content:center;min-height:100px}
-#fbk{font-size:20px;font-weight:700;min-height:28px}
+/* every text row has a fixed height and its text shrinks to fit (fit()), so the keyboard below never moves */
+#fbk{font-size:20px;font-weight:700;height:28px;line-height:28px;white-space:nowrap}
 #fbk.ok{color:var(--ok)}#fbk.bad{color:#c0262c}#fbk.sh{color:#b45309}
-#act{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.15}
-#hint{font-size:19px;color:var(--mut);min-height:27px;font-weight:500}
+#act{font-size:clamp(24px,3vw,32px);font-weight:700;height:38px;line-height:38px;white-space:nowrap}
+#hint{font-size:19px;line-height:1.3;color:var(--mut);height:50px;font-weight:500}
 .heard{display:grid;justify-items:center;gap:2px;min-width:96px;color:var(--mut);font-size:15px}
 .heard b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--paper);font-size:30px;color:var(--ink);border:3px solid #d8ccb2}
 .heard b.ok{border-color:var(--ok);background:#e3f6ea}.heard b.bad{border-color:var(--acc);background:#ffe4e4}
@@ -87,32 +88,37 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 /* the keyboard is the main thing: it takes all the height that is left, up to the full width */
 #kb{width:100%;height:100%;display:block;touch-action:manipulation}
 .bar .ctrl{margin:0;flex-wrap:nowrap;gap:8px}.bar .ctrl button{white-space:nowrap;min-height:48px;font-size:18px;padding:8px 16px}
-.kbs .w{fill:#fff;stroke:#b9b3a3;stroke-width:2}
-.kbs .k{fill:#22263a}
+.kbs .w{fill:url(#gW);stroke:#b9b3a3;stroke-width:1.6}
+.kbs .k{fill:url(#gK)}
+.kbs .shade,.kbs .felt{pointer-events:none}
 .nomic #marks .ring{animation:tp 1.2s infinite}@keyframes tp{50%{stroke-width:12}}
 .kbs .w.ok{fill:#b9ecc9!important}.kbs .k.ok{fill:var(--ok)!important}.kbs .w.bad{fill:#ffc9cb!important}.kbs .k.bad{fill:#c0262c!important}.kbs .w.demo{fill:#cfe0ff!important}.kbs .k.demo{fill:#3a6fe0!important}
-.kbs .wl{font:600 22px Fredoka,system-ui,sans-serif;fill:#8a8aa3;text-anchor:middle;pointer-events:none}
+.kbs .wl{font:600 22px Fredoka,system-ui,sans-serif;fill:#6a6c88;text-anchor:middle;pointer-events:none}
 .kbs .wl.on{fill:var(--ink);font-weight:700}
-.lv3 .kbs .wl:not(.c):not(.on){display:none}
+.lv3 .kbs .wl:not(.c):not(.on):not(.mv){display:none}
+.kbs .wl.mv{fill:var(--acc);font-weight:700}
 .kbs .mcd{fill:var(--acc);pointer-events:none}
 #marks,#hand,#top,#fx{pointer-events:none}
 .pill rect{fill:#fff;stroke-width:5}.pill text{font:700 26px Fredoka,system-ui,sans-serif;fill:#1d2340;text-anchor:middle}
 .lm{fill:none;stroke:var(--amber);stroke-width:3.5;stroke-dasharray:9 7;stroke-linecap:round;opacity:.85}
 .ring{fill:none;stroke:#1d2340;stroke-width:5}
-.fg{stroke-linecap:round;fill:none}
-.fgo{stroke:var(--skin2)}.fgf{stroke:var(--skin)}.fgc{stroke:var(--acc)}
-.palm{fill:var(--skin);stroke:var(--skin2);stroke-width:3}
-.fnum{font:700 24px Fredoka,system-ui,sans-serif;text-anchor:middle;fill:#6b3a22}.fnum.on{fill:#fff}
-.nail{fill:#fff;opacity:.45}
+.sk{fill:url(#gS)}.sko{fill:#a8643e;stroke:#a8643e;stroke-width:4;stroke-linejoin:round}
+.sh1{fill:#1d2340;opacity:.1}
+.crease{fill:none;stroke:#b06c45;stroke-width:1.8;stroke-linecap:round;opacity:.5}
+.nail{fill:url(#gN);stroke:#d08b72;stroke-width:1}.nail.on{fill:#ffd9d6;stroke:#a92a31}
+.fnum{font:700 23px Fredoka,system-ui,sans-serif;text-anchor:middle;fill:#6b3a22}.fnum.on{fill:#fff}
+.arr{fill:#1d2340}body.xmas .arr{fill:#fff}
 .ghost{fill:#fff;stroke:#1d2340;stroke-width:3;stroke-dasharray:7 6}
 .badge text{font:700 26px Fredoka,system-ui,sans-serif;text-anchor:middle;fill:#fff}
 #hand{transition:none}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:6px}
-.rh{display:block;min-height:22px;color:var(--mut);font-size:16px;text-align:center}
+.rh{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;border-radius:99px;padding:6px 16px;white-space:nowrap}.rh:empty{display:none}
+body.free .kbw{padding-bottom:16px}
 body.free #play .prog,body.free #listen,body.free #again,body.free #lyric,body.free #tree,body.free #hand{display:none!important}
 /* overlays */
 .ov{position:fixed;inset:0;background:rgba(20,22,40,.55);display:none;place-items:center;z-index:9;padding:16px}
 .ov>div{background:var(--paper);color:var(--ink);border-radius:30px;padding:28px;text-align:center;max-width:420px;width:100%;box-shadow:var(--sh)}
+.ov{--ink:#1d2340;--mut:#5d6079;--card:#f3e9d6}
 .ov .st{font-size:60px;color:#f2b600;letter-spacing:6px}
 .ov p{font-size:21px}
 .ov .ctrl{margin-top:10px}
@@ -129,7 +135,7 @@ body.free #play .prog,body.free #listen,body.free #again,body.free #lyric,body.f
 body.xmas{--bg:#0e1a3c;--card:#1c2a58;--ink:#f6f3ff;--mut:#c3cbef;--line:#e8ecff;background:radial-gradient(ellipse at 50% 0,#22377a 0,#0e1a3c 60%) fixed}
 body.xmas .big,body.xmas .heard b{color:#1d2340}
 body.xmas #fbk.ok{color:#7be3a3}body.xmas #fbk.bad{color:#ff9a9e}body.xmas #fbk.sh{color:#ffd23f}
-body.xmas .kbs .wl.on{fill:#1d2340}
+body.xmas .kbs .wl.on{fill:#1d2340}body.xmas .kbs .mv.on{fill:#1d2340}
 body.xmas .prog i{background:#ffd23f}
 #snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none;z-index:0}
 body.xmas #snow{display:block}
@@ -141,12 +147,21 @@ body.xmas #tree{display:block}
 #tree .top{transition:fill .4s}#tree .top.lit{fill:#ffd23f;filter:drop-shadow(0 0 10px #ffd23f)}
 .xmsg{display:none;font-size:26px;font-weight:700;color:#c0262c;margin:0}
 body.xmas .xmsg{display:block}
-@media (orientation:portrait){.bar{flex-wrap:wrap}.bar .ctrl{order:9;width:100%;justify-content:center}#play{justify-content:space-between}.staff{height:clamp(120px,19vh,220px)}.kbw{flex:none}#kb{height:auto}.coach{min-height:150px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mus mus mus" "big say heard"}.mus .staff{height:clamp(120px,17vh,200px)}.mus .lyric{font-size:21px}.big{width:124px;height:124px;font-size:72px}#act{font-size:34px}#hint{font-size:21px}.lyric{font-size:21px}}
+@media (orientation:portrait){.bar{flex-wrap:wrap}.bar .ctrl{order:9;width:100%;justify-content:center}#play{justify-content:space-between}.staff{height:clamp(120px,19vh,220px)}.kbw{flex:none}#kb{height:auto}.coach{min-height:150px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mus mus mus" "big say heard"}.mus .staff{height:clamp(120px,17vh,200px)}.mus .lyric{font-size:21px}.big{width:124px;height:124px;font-size:72px}#act{font-size:34px}#hint{font-size:21px;height:56px}.lyric{font-size:21px}}
+/* phone */
+@media (orientation:portrait) and (max-width:600px){.top{flex-wrap:wrap}.logo{flex:1 0 auto}#chip0{order:3}.bar .prog{min-width:40px}#chip1 span{display:none}#chip1{padding:8px 16px}.coach{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mus mus mus" "big . heard" "say say say";gap:8px}.big{width:88px;height:88px;font-size:50px}.fbadge{width:38px;height:38px;font-size:22px}.say{text-align:center;min-height:0}#act{font-size:26px}#hint{font-size:18px;height:48px}.mus .staff{height:clamp(96px,14vh,130px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#snow{display:none!important}}
 </style>
 </head>
 <body>
 <div id="snow" aria-hidden="true"></div>
+<!-- colours shared by every drawn keyboard and hand (not display:none: Safari then drops the gradients) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e4da"/><stop offset=".07" stop-color="#fbf9f4"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <linearGradient id="gK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14172a"/><stop offset=".8" stop-color="#2b3050"/><stop offset="1" stop-color="#1a1e34"/></linearGradient>
+  <linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="350"><stop offset="0" stop-color="#ffe3cd"/><stop offset=".5" stop-color="#f9d0b0"/><stop offset="1" stop-color="#eeb48d"/></linearGradient>
+  <linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf6"/><stop offset=".22" stop-color="#ffe9e2"/><stop offset=".3" stop-color="#fbc9bd"/><stop offset="1" stop-color="#f3b3a4"/></linearGradient>
+</defs></svg>
 <section id="home">
   <header class="top">
     <div class="logo"><svg viewBox="0 0 46 46" aria-hidden="true"><rect x="1" y="6" width="44" height="34" rx="9" fill="#1d2340"/><rect x="6" y="11" width="34" height="24" rx="4" fill="#fff"/><path d="M12.5 11v24M23 11v24M33.5 11v24" stroke="#cfc6b3" stroke-width="2"/><rect x="9.5" y="11" width="6" height="14" rx="2" fill="#1d2340"/><rect x="20" y="11" width="6" height="14" rx="2" fill="#1d2340"/><rect x="30.5" y="11" width="6" height="14" rx="2" fill="#1d2340"/><circle cx="7.5" cy="31" r="3" fill="#e5484d"/></svg><h1>Klavirček</h1></div>
@@ -180,7 +195,7 @@ body.xmas .xmsg{display:block}
   <div class="coach">
     <div class="bigw"><svg id="tree" viewBox="0 0 150 175" aria-hidden="true"></svg><div class="big" id="big"><span id="bigl">C</span><span class="fbadge" id="bigf"></span></div></div>
     <div class="say" aria-live="polite"><div id="fbk"></div><div id="act"></div><div id="hint"></div></div>
-    <div class="mus"><p class="lyric" id="lyric"></p><svg class="staff" id="staff" viewBox="0 -4 610 156" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="mus"><p class="lyric" id="lyric"></p><svg class="staff" id="staff" viewBox="0 -12 560 172" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div class="heard"><b id="heard1">–</b><span id="heardl"></span></div>
   </div>
   <div class="kbw"><svg class="kbs" id="kb" viewBox="0 -58 1020 388" preserveAspectRatio="xMidYMax meet"></svg></div>
@@ -198,7 +213,7 @@ const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const NM={sl:['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],en:['C','C#','D','D#','E','F','F#','G','G#','A','B♭','B']};
 const COL={0:'#e63946',2:'#f4842d',4:'#e0ad12',5:'#3bb273',7:'#1fa9b8',9:'#3a6fe0',11:'#8e5bd6'};
-const colOf=m=>COL[m%12]||'#6b6f86';
+const colOf=m=>COL[m%12]||'#d9488f';
 const tint=(h,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*a+255*(1-a)).toString(16).padStart(2,'0')).join('');
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 /* a note is a letter and an octave, with an optional flat or sharp after the letter: C4, Bb4, F#4 */
@@ -211,7 +226,7 @@ const T={
  sl:{sub:'Igraj na pravi klaviaturi. iPad posluša.',
   startHere:'Začni tukaj',nextUp:'Naslednja vaja',again2:'Ponovi',start:'▶ Začni',all:'Vse vaje',groups:['Prvi koraki','Prve pesmice','Božične pesmi'],
   setupT:'Za starše, enkrat',setupL:['iPad postavi na stojalo klaviature.','Na Casiu izberi ton Piano in srednjo glasnost.','Tapni gumb in dovoli mikrofon. Ko piše, bodi 2 sekundi tiho, nato zaigraj eno tipko.'],setupB:'🎤 Pripravi mikrofon',
-  micReady:'🎤 Mikrofon je pripravljen.',redo:'Nastavi znova',chipOn:'Posluša',chipOff:'Igraj na zaslonu',chipNo:'Mikrofon izklopljen',
+  micReady:'🎤 Mikrofon je pripravljen.',micLater:'🎤 Mikrofon se vklopi, ko začneš vajo.',redo:'Nastavi znova',chipOn:'Posluša',chipOff:'Igraj na zaslonu',chipNo:'Mikrofon izklopljen',
   blocked:'Mikrofon ni dovoljen. V Safariju tapni aA v naslovni vrstici → Nastavitve spletne strani → Mikrofon: Dovoli, nato znova naloži stran. Do takrat otrok lahko igra na zaslonu.',
   nomic:'Mikrofon ni na voljo. Otrok lahko igra na zaslonu.',
   foot:'Imena not: C D E F G A H',
@@ -221,7 +236,7 @@ const T={
   keys:n=>['','ena tipka','dve tipki','tri tipke','štiri tipke'][n]||n+' tipk',
   shiftNow:'✋ Premakni roko: palec na {x}.',shiftNext:'Potem premakni roko: palec na {x}.',grace:'Najprej premakni roko: palec na {x}.',
   timesLeft:n=>n===1?'Še enkrat.':n===2?'Še dvakrat.':`Še ${n}-krat.`,
-  first:'Poišči dve črni tipki na sredini klaviature. C je bela tipka tik levo od njiju.',thumbOn:'Palec položi na {x}.',tapHint:'Tapni tipko s puščico.',heard:'slišim',
+  first:'Poišči dve črni tipki na sredini. C je tik levo od njiju.',thumbOn:'Palec položi na {x}.',tapHint:'Tapni tipko s puščico.',heard:'slišim',
   lm:{0:'C je tik levo od dveh črnih tipk.',2:'D je med dvema črnima tipkama.',4:'E je tik desno od dveh črnih tipk.',5:'F je tik levo od treh črnih tipk.',7:'G je med prvo in drugo od treh črnih tipk.',9:'A je med drugo in tretjo od treh črnih tipk.',10:'B je zadnja od treh črnih tipk.',11:'H je tik desno od treh črnih tipk.'},
   good:['Bravo!','Super!','Odlično!','Tako je!'],done:'Pesem zaigrana!',done1:'Srednji C je najden!',miss:'Napačnih not: {n}',next:'Naprej ▶',more:'↺ Še enkrat',home:'Domov',part:'Del {a} od {b}',
   xmas:'🎄 Vesel božič! 🎄',tap:'👆 Tapni tukaj, da začnem poslušati',rec:'● Posnemi 15 s',recing:'Snemam … {n} s',send:'📤 Pošlji posnetek',
@@ -235,7 +250,7 @@ const T={
  en:{sub:'Play on the real keyboard. The iPad listens.',
   startHere:'Start here',nextUp:'Next lesson',again2:'Again',start:'▶ Start',all:'All lessons',groups:['First steps','First songs','Christmas songs'],
   setupT:'For parents, once',setupL:['Put the iPad on the keyboard stand.','On the Casio choose the Piano tone and a medium volume.','Tap the button and allow the microphone. When asked, stay quiet for 2 seconds, then play one key.'],setupB:'🎤 Set up microphone',
-  micReady:'🎤 Microphone is ready.',redo:'Set up again',chipOn:'Listening',chipOff:'Play on the screen',chipNo:'Microphone off',
+  micReady:'🎤 Microphone is ready.',micLater:'🎤 The microphone turns on when a lesson starts.',redo:'Set up again',chipOn:'Listening',chipOff:'Play on the screen',chipNo:'Microphone off',
   blocked:'The microphone is not allowed. In Safari tap aA in the address bar → Website Settings → Microphone: Allow, then reload. Until then the child can play on the screen.',
   nomic:'No microphone is available. The child can play on the screen.',
   foot:'Note names: C D E F G A B',
@@ -286,7 +301,7 @@ const LES=[
 const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10,11,12,13]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=16;
+const VER=17;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -432,7 +447,7 @@ function loop(){if(ac.state!=='running')ac.resume().catch(()=>{});
 function paintMic(){['#chip0','#chip1'].forEach(s=>{const c=$(s);c.classList.toggle('on',micOn);c.classList.toggle('bad',!micOn&&!!micErr);
   c.querySelector('span').textContent=micOn?t('chipOn'):s==='#chip1'?t('chipOff'):t('chipNo')});
  document.body.classList.toggle('nomic',!micOn);
- if(!playing())paintSetup()}
+ if(!playing())paintSetup();else micHint()}
 
 /* ---------- keyboard drawing (shared by the lesson keyboard and the start screen picture) ---------- */
 const KW=60,KH=200,BH=124;
@@ -441,11 +456,13 @@ const isBlack=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
 function geo(keys){const wi={};keys.forEach((m,i)=>wi[m]=i);
  const x=m=>wi[m]!=null?(wi[m]+.5)*KW:wi[m-1]!=null?(wi[m-1]+1)*KW:null;return {wi,x,w:keys.length*KW}}
 function keysSvg(keys,letters){const g=geo(keys);let h='';
- keys.forEach((m,i)=>{h+=`<rect class="w" data-m="${m}" x="${i*KW+1.5}" y="0" width="${KW-3}" height="${KH}" rx="9"/>`});
+ keys.forEach((m,i)=>{h+=`<rect class="w" data-m="${m}" x="${i*KW+1.5}" y="0" width="${KW-3}" height="${KH}" rx="9"/><path class="shade" d="M${i*KW+2.5} ${KH-10}V${KH-9}q0 8 8 8h${KW-21}q8 0 8 -8V${KH-10}Z" fill="#1d2340" opacity=".09"/>`});
+ /* soft shadow of the black keys on the white ones */
+ keys.forEach((m,i)=>{if(i<keys.length-1&&isBlack(m+1))h+=`<rect class="shade" x="${(i+1)*KW-14}" y="0" width="36" height="${BH+5}" rx="8" fill="#1d2340" opacity=".13"/>`});
  if(letters)keys.forEach((m,i)=>{h+=`<text class="wl${m%12===0?' c':''}" data-l="${m}" x="${(i+.5)*KW}" y="146">${nn(m)}</text>`});
  if(g.x(60)!=null)h+=`<circle class="mcd" cx="${g.x(60)}" cy="${KH-14}" r="6"/>`;
- keys.forEach((m,i)=>{if(i<keys.length-1&&isBlack(m+1))h+=`<rect class="k" data-m="${m+1}" x="${(i+1)*KW-16}" y="-1" width="32" height="${BH}" rx="6"/>`});
- return h}
+ keys.forEach((m,i)=>{if(i<keys.length-1&&isBlack(m+1))h+=`<rect class="k" data-m="${m+1}" x="${(i+1)*KW-16}" y="-1" width="32" height="${BH}" rx="6"/><path class="shade" d="M${(i+1)*KW-11} 3V${BH-16}q0 5 5 5h12q5 0 5 -5V3Z" fill="#fff" opacity=".09"/>`});
+ return h+`<rect class="felt" x="0" y="-7" width="${keys.length*KW}" height="8" rx="3" fill="#8e2f3c"/>`}
 /* outline of the target key; for a white key it follows the visible part, around the black keys next to it */
 function ringSvg(g,m){const x=g.x(m);if(isBlack(m))return `<rect class="ring" x="${x-19}" y="-2" width="38" height="${BH+2}" rx="9"/>`;
  const a=x-KW/2+3,b=x+KW/2-3,L=isBlack(m-1)&&g.x(m-1)!=null,Rb=isBlack(m+1)&&g.x(m+1)!=null,y=BH+3,la=L?x-KW/2+19:a,rb=Rb?x+KW/2-19:b;
@@ -455,34 +472,60 @@ function lmGroup(m){const b=m-((m%12)+12)%12,pc=m%12;return pc<=4?[b+1,b+3]:[b+6
 function lmSvg(g,m){const ks=lmGroup(m).filter(k=>g.x(k)!=null);if(!ks.length)return '';
  let h=ks.map(k=>`<rect class="lm" x="${g.x(k)-20}" y="-4" width="40" height="${BH+7}" rx="9"/>`).join('');
  return h}
-function pillSvg(x,m){return `<g class="pill"><rect x="${x-32}" y="-56" width="64" height="40" rx="20" style="stroke:${colOf(m)}"/><text x="${x}" y="-27">${nn(m)}</text><path d="M${x-10} -14 L${x+10} -14 L${x} -2Z" fill="#1d2340"/></g>`}
-/* right hand seen from above, as the child sees their own hand: thumb on the left, fingertips on the keys */
-function handSvg(xs,cur,y0){const tip=y0||172,kn=[0,0,236,228,234,248],c=(xs[2]+xs[3]+xs[4]+xs[5])/4;
- const kx=[0,0,...[2,3,4,5].map(k=>c+(xs[k]-c)*.78)];
- const pl=Math.min(kx[2],xs[1]+10)-26,pr=kx[5]+24,lines=[];
- lines.push([1,pl+30,318,xs[1],tip+22]);for(let k=2;k<=5;k++)lines.push([k,kx[k],kn[k],xs[k],tip]);
- let o='',f='',n='';
- lines.forEach(([k,x1,y1,x2,y2])=>{o+=`<line class="fg fgo" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${k===1?40:38}"/>`;
-  f+=`<line class="fg ${k===cur?'fgc':'fgf'}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${k===1?34:32}"/>`;
-  n+=`<ellipse class="nail" cx="${x2}" cy="${y2-5}" rx="9" ry="6"/><text class="fnum${k===cur?' on':''}" x="${x2}" y="${y2+23}">${k}</text>`});
- const palm=`<rect class="palm" x="${pl}" y="228" width="${pr-pl}" height="140" rx="34"/>`;
- /* the current finger is drawn last so it is never hidden under the palm */
- const curF=lines.filter(l=>l[0]===cur).map(([k,x1,y1,x2,y2])=>`<line class="fg fgo" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="40"/><line class="fg fgc" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="34"/>`).join('');
- return o+palm+f.replace(/fgc/g,'fgf')+curF+n}
+function pillSvg(x,m){return `<g class="pill"><rect x="${x-32}" y="-56" width="64" height="40" rx="20" style="stroke:${colOf(m)}"/><text x="${x}" y="-27">${nn(m)}</text><path d="M${x-10} -14 L${x+10} -14 L${x} -2Z" class="arr"/></g>`}
+/* right hand seen from above, as the child sees their own hand: thumb on the left, fingertips on the keys.
+   Every finger is a closed outline around its own axis (wider at the joints, round at the tip), so it can reach any key; one skin gradient over
+   all parts makes them one hand. blk[k]: finger k is on a black key. id keeps the gradients of two drawings apart. No SVG filters: they are slow on the iPad. */
+function handSvg(xs0,cur,blk,id){const xs=xs0.slice(),bk=blk||[],bot=370,n1=v=>v.toFixed(1);
+ /* a finger next to one that reaches for a black key moves aside on its own key, so both numbers can be read */
+ for(let k=2;k<=5;k++)if(bk[k]){if(k>2&&!bk[k-1])xs[k-1]=Math.min(xs[k-1],xs[k]-43);if(k<5&&!bk[k+1])xs[k+1]=Math.max(xs[k+1],xs[k]+43)}
+ const c=(xs[2]+xs[3]+xs[4]+xs[5])/4,kx=[0,0,...[2,3,4,5].map(k=>c+(xs[k]-c)*.8)],ky=[0,0,274,266,269,280];
+ const ty=[0,196,177,171,174,182].map((y,k)=>bk[k]?102:y),bx=(xs[1]+kx[2])/2+2;
+ const F=[1,2,3,4,5].map(k=>{const th=k===1,p=[xs[k],ty[k]],q=th?[bx,352]:[kx[k],ky[k]],L=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/L,(q[1]-p[1])/L],v=[-u[1],u[0]];
+  const W=th?[[0,17],[.16,19.5],[.36,18.5],[.52,21],[.8,25],[1,27]]:[[0,15],[.2,16.8],[.36,16],[.55,17.6],[.8,17.4],[1,19]];
+  const at=(d,w)=>[p[0]+u[0]*d+v[0]*w,p[1]+u[1]*d+v[1]*w],sw=k===5?.93:1;
+  const l=W.map(([t,w])=>at(t*L,w*sw)),r=W.map(([t,w])=>at(t*L,-w*sw)).reverse(),tip=W[0][1]*sw;
+  /* smooth curve through the points of one side */
+  const cv=a=>a.slice(1).map((e,i)=>{const s=a[i],b=a[i-1]||s,f=a[i+2]||e;return `C${n1(s[0]+(e[0]-b[0])/6)} ${n1(s[1]+(e[1]-b[1])/6)} ${n1(e[0]-(f[0]-s[0])/6)} ${n1(e[1]-(f[1]-s[1])/6)} ${n1(e[0])} ${n1(e[1])}`}).join('');
+  const t1=at(-tip*1.22,tip*.8),t2=at(-tip*1.22,-tip*.8);
+  const d=`M${n1(l[0][0])} ${n1(l[0][1])}${cv(l)}L${n1(r[0][0])} ${n1(r[0][1])}${cv(r)}C${n1(t2[0])} ${n1(t2[1])} ${n1(t1[0])} ${n1(t1[1])} ${n1(l[0][0])} ${n1(l[0][1])}Z`;
+  return {k,p,q,L,at,d,th,ang:Math.atan2(u[1],u[0])*180/Math.PI-90}});
+ const back=`M${n1(bx-22)} ${bot}C${n1(bx-10)} 330 ${n1(kx[2]-24)} 318 ${n1(kx[2]-19)} ${ky[2]-6}`+
+  `C${n1(kx[2]-14)} 246 ${n1(kx[2]+14)} 246 ${n1((kx[2]+kx[3])/2)} 250S${n1(kx[3]+14)} 244 ${n1((kx[3]+kx[4])/2)} 248S${n1(kx[4]+16)} 248 ${n1((kx[4]+kx[5])/2)} 256`+
+  `S${n1(kx[5]+17)} 262 ${n1(kx[5]+18)} ${ky[5]}C${n1(kx[5]+20)} 318 ${n1(kx[5]+6)} 340 ${n1(kx[5]+2)} ${bot}Z`;
+ let def='',shade='',det='',on='';
+ F.forEach(f=>{const a=f.at(f.L*.4,20),b=f.at(f.L*.4,-20),g=id+f.k,act=f.k===cur;
+  /* rounded look: both edges darker, faded out towards the back of the hand by the mask */
+  def+=`<linearGradient id="${g}e" gradientUnits="userSpaceOnUse" x1="${n1(b[0])}" y1="${n1(b[1])}" x2="${n1(a[0])}" y2="${n1(a[1])}"><stop offset=".05" stop-color="#b5653a" stop-opacity=".34"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#b5653a" stop-opacity="0"/><stop offset=".95" stop-color="#a5532c" stop-opacity=".46"/></linearGradient>`+
+   `<linearGradient id="${g}f" gradientUnits="userSpaceOnUse" x1="${n1(f.p[0])}" y1="${n1(f.p[1])}" x2="${n1(f.q[0])}" y2="${n1(f.q[1])}"><stop offset=".45" stop-color="#fff"/><stop offset=".92" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${g}m" maskUnits="userSpaceOnUse" x="-200" y="0" width="1600" height="400"><path d="${f.d}" fill="url(#${g}f)"/></mask>`;
+  if(act)def+=`<linearGradient id="${g}c" gradientUnits="userSpaceOnUse" x1="${n1(f.p[0])}" y1="${n1(f.p[1])}" x2="${n1(f.q[0])}" y2="${n1(f.q[1])}"><stop offset="${f.th?.36:.4}" stop-color="#e5484d"/><stop offset="${f.th?.76:.92}" stop-color="#e5484d" stop-opacity="0"/></linearGradient>`;
+  const cr=(t,w)=>{const a=f.at(f.L*t,w),b=f.at(f.L*t,-w),m=f.at(f.L*t+4,0);return `<path class="crease" d="M${n1(a[0])} ${n1(a[1])}Q${n1(m[0])} ${n1(m[1])} ${n1(b[0])} ${n1(b[1])}"/>`};
+  const np=f.at(27,0),nw=f.th?11:f.k===5?8.6:9.6,nh=f.th?17:15;
+  const body=(act?`<path d="${f.d}" fill="url(#${g}c)"/>`:'')+`<path d="${f.d}" fill="url(#${g}e)" mask="url(#${g}m)"/>`;
+  const dt=(act?'':cr(f.th?.5:.66,8)+cr(f.th?.5+6/f.L:.66+6/f.L,6))+
+   `<g transform="translate(${n1(f.p[0])} ${n1(f.p[1])}) rotate(${n1(f.ang)})"><path class="nail${act?' on':''}" d="M${-nw} ${nh-9}V-6C${-nw} ${-nh+1} ${nw} ${-nh+1} ${nw} -6V${nh-9}C${nw} ${nh-3} ${-nw} ${nh-3} ${-nw} ${nh-9}Z"/><path d="M${-nw+4} -4V3" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/></g>`+
+   `<text class="fnum${act?' on':''}" data-k="${f.k}" x="${n1(np[0])}" y="${n1(np[1]+8)}">${f.k}</text>`;
+  if(act)on=body+dt;else{shade+=body;det+=dt}});
+ /* separate paths, not one: overlapping parts drawn in opposite directions would leave holes */
+ const all=[back,...F.map(f=>f.d)].map(d=>`<path d="${d}"/>`).join(''),dim=[2,3,4,5].map(k=>`<path class="crease" d="M${n1(kx[k]-9)} ${ky[k]+8}q9 -7 18 0"/>`).join('');
+ /* the outline of the finger to play is drawn again so it stands in front of its neighbours */
+ const cf=F.find(f=>f.k===cur),over=cf&&bk[cur]?`<path d="${cf.d}" class="sko" style="stroke-width:3"/><path d="${cf.d}" class="sk"/><path d="${back}" class="sk"/>`:'';
+ return `<defs>${def}</defs><g class="sh1" transform="translate(6 7)">${all}</g><g class="sh1" transform="translate(3 3)">${all}</g><g class="sko">${all}</g><g class="sk">${all}</g>${shade}${det}${over}${dim}${on}`}
 function defaultHand(g,thumb,cur,m){const base=g.wi[thumb]!=null?g.wi[thumb]:0,xs=[0];for(let k=1;k<=5;k++)xs.push((base+k-1+.5)*KW);if(cur&&m!=null&&g.x(m)!=null)xs[cur]=g.x(m);return xs}
 
 /* ---------- lesson keyboard ---------- */
 let G;
 function buildKb(keys){G=geo(keys);
  $('#kb').innerHTML=`<g id="keys">${keysSvg(keys,true)}</g><g id="marks"></g><g id="hand"></g><g id="top"></g><g id="fx"></g>`;
- $('#kb').setAttribute('viewBox',`0 -62 ${G.w} 372`)}
+ $('#kb').setAttribute('viewBox',`0 -62 ${G.w} ${keys===KEYS?272:410}`);
+ $('#kb').setAttribute('preserveAspectRatio',keys===KEYS?'xMidYMid meet':'xMidYMax meet')}
 buildKb(KEYS);
 /* a lesson shows only the keys it needs, two white keys around them and at least 12 white keys (14 lying, where the height sets the key size): fewer, bigger keys, closer to the real ones */
 function lessonKeys(ns){const ms=ns.flatMap(n=>n.sh?[n.m,n.sh]:[n.m]);let lo=Math.min(...ms),hi=Math.max(...ms);
  const W=m=>!isBlack(m);if(!W(lo))lo--;if(!W(hi))hi++;const dn=m=>m-(W(m-1)?1:2),up=m=>m+(W(m+1)?1:2);
  for(let k=0;k<2;k++){lo=dn(lo);hi=up(hi)}
  const cnt=()=>{let c=0;for(let m=lo;m<=hi;m++)if(W(m))c++;return c};
- const min=matchMedia('(orientation:portrait)').matches?12:14;for(let k=0;cnt()<min;k++){if(k%2)lo=dn(lo);else hi=up(hi)}
+ const min=matchMedia('(orientation:portrait)').matches?innerWidth<600?8:12:14;for(let k=0;cnt()<min;k++){if(k%2)lo=dn(lo);else hi=up(hi)}
  const out=[];for(let m=lo;m<=hi;m++)if(W(m))out.push(m);return out}
 $('#kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;
  if(demo)stopListen();tone(m,0,.7);onNote(m,false)});
@@ -501,10 +544,10 @@ function heroPic(i){const n0=LES[i].ph[0][0].split(' ')[0],m=midi(n0),f=LES[i].f
  const lo=m-((m%12)+12)%12,keys=[];for(let k=lo-3;keys.length<8;k++)if(!isBlack(k))keys.push(k);
  const g=geo(keys),sh=((LES[i].ph[0][3]||'').split(' ')[0]||'').split('>')[1],thumb=sh?midi(sh+'4'):f?m-[0,0,2,4,5,7][f]:m;
  const xs=defaultHand(g,g.wi[thumb]!=null?thumb:keys[3],f,m);
- return `<svg class="kbs" viewBox="0 -62 ${g.w} 392" role="img" aria-label="${nn(m)}">${keysSvg(keys,true)}${ringSvg(g,m)}${lmSvg(g,m)}${pillSvg(g.x(m),m)}${f?handSvg(xs,f):''}</svg>`}
+ return `<svg class="kbs" viewBox="0 -62 ${g.w} 390" role="img" aria-label="${nn(m)}">${keysSvg(keys,true)}${ringSvg(g,m)}${lmSvg(g,m)}${pillSvg(g.x(m),m)}${f?handSvg(xs,f,[],'hh'):''}</svg>`}
 function paintSetup(){const s=$('#setup'),done=load('pk-cal',0)&&!micErr;
- s.className='setup'+(done?' done':'');
- s.innerHTML=done?`<span>${t('micReady')}</span><button id="setb">${t('redo')}</button>`:
+ s.className='setup'+(done?' done':'');$('#chip0').style.display=done&&!micOn?'none':'';
+ s.innerHTML=done?`<span>${t(micOn?'micReady':'micLater')}</span><button id="setb">${t('redo')}</button>`:
   `<h3>${t('setupT')}</h3><ol>${t('setupL').map(x=>`<li>${x}</li>`).join('')}</ol><button class="pri" id="setb">${t('setupB')}</button>${micErr?`<p class="err">${t(micErr)}</p>`:''}`;
  $('#setb').onclick=async()=>{await startMic();if(micOn)calibrate();else paintSetup()}}
 function home(){document.documentElement.lang=lang;$('#lang').textContent=lang==='sl'?'English':'Slovensko';
@@ -520,18 +563,18 @@ $('#chip0').onclick=$('#chip1').onclick=()=>{if(!micOn)startMic()};
 $('#sens').value=sens;$('#sens').oninput=e=>{sens=+e.target.value;save('pk-sens',sens);$('#sensv').textContent=sens};
 
 /* ---------- play ---------- */
-let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[],demo=false,hands=[],lastThumb=null,okCount=0,helpUntil=-1;
+let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[],demo=false,hands=[],handB=[],lastThumb=null,okCount=0,helpUntil=-1;
 const playing=()=>$('#play').style.display==='flex';
 /* for every note: where each finger of the right hand sits (x on the keyboard), from the lesson's fingering */
-function buildHands(){hands=[];let seg=[];const lf=LES[cur].f;
- const flush=()=>{if(!seg.length)return;const known={};
-  seg.forEach(i=>{const n=notes[i],f=n.fg||(lf&&FING[n.m]);if(f)known[f]=G.x(n.m)});
+function buildHands(){hands=[];handB=[];let seg=[];const lf=LES[cur].f;
+ const flush=()=>{if(!seg.length)return;const known={},bl=[];
+  seg.forEach(i=>{const n=notes[i],f=n.fg||(lf&&FING[n.m]);if(f){known[f]=G.x(n.m);bl[f]=isBlack(n.m)}});
   if(notes[seg[0]].sh)known[1]=G.x(notes[seg[0]].sh);
   if(!Object.keys(known).length)known[1]=G.x(60);
   const xs=[0];for(let k=1;k<=5;k++){if(known[k]!=null){xs.push(known[k]);continue}
    let a=0,b=0;for(let j=k-1;j>=1;j--)if(known[j]!=null){a=j;break}for(let j=k+1;j<=5;j++)if(known[j]!=null){b=j;break}
    xs.push(a&&b?known[a]+(known[b]-known[a])*(k-a)/(b-a):a?known[a]+(k-a)*KW:known[b]-(b-k)*KW)}
-  seg.forEach(i=>{hands[i]=xs.slice()});seg=[]};
+  seg.forEach(i=>{hands[i]=xs.slice();handB[i]=bl});seg=[]};
  notes.forEach((n,i)=>{if(n.sh&&seg.length)flush();seg.push(i)});flush()}
 function open(i){if(!micOn)startMic();wake();stopListen();cur=i;free=false;save('pk-last',i);document.body.classList.remove('free');lesT=Date.now();prevT=0;units=[];$('#rh').textContent='';const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
@@ -540,7 +583,22 @@ function open(i){if(!micOn)startMic();wake();stopListen();cur=i;free=false;save(
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=`${i+1}. ${l[lang]}`;$('#heard1').textContent='–';$('#heard1').className='';$('#heardl').textContent=t('heard');
  $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();setFb('','');draw();scrollTo(0,0);lgFr=[];lgAu=[];lg(`=== lesson ${i+1} ${l.sl}: ${notes.map(n=>nn(n.m)).join(' ')}`)}
 const fingerOf=n=>n?n.fg||(LES[cur].f&&FING[n.m])||0:0;
-function setFb(txt,cls){const e=$('#fbk');e.textContent=txt;e.className=cls||''}
+/* text shrinks until it fits its fixed row */
+function fit(e){e.style.fontSize='';let z=parseFloat(getComputedStyle(e).fontSize);while(z>13&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2))e.style.fontSize=(z-=1)+'px'}
+function setTxt(s,x){const e=$(s);e.textContent=x;fit(e)}
+const setHint=x=>setTxt('#hint',x);
+function setFb(txt,cls){$('#fbk').className=cls||'';setTxt('#fbk',txt)}
+function hintText(){const n=notes[idx],nx=notes[idx+1],lv=level(cur),lm=t('lm')[n.m%12]||'';let h;
+ if(nx&&nx.sh)h=fill(t('shiftNext'),{x:nn(nx.sh)});
+ else if(cur===0&&idx===0)h=t('first');
+ else if(idx===0&&n.sh)h=fill(t('thumbOn'),{x:nn(n.sh)})+' '+lm;
+ else if(lv===1||idx===0||n.sh||idx<=helpUntil)h=lm;
+ else h=lang==='sl'?LES[cur].tsl:LES[cur].ten;
+ if(!micOn&&idx===0)h=t('tapHint')+' '+h;
+ if(cur===0&&idx>0&&!(idx<=helpUntil))h=t('timesLeft')(notes.length-idx);
+ return h}
+/* the microphone went on or off after the lesson was opened: "tap the key" must not stay on the screen */
+function micHint(){if(!playing()||free||idx!==0||!notes[0]||$('#fbk').textContent)return;if(demo)$('#hint').dataset.keep=hintText();else setHint(hintText())}
 function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%';
  $$('#kb .tgt').forEach(k=>k.classList.remove('tgt'));$$('#kb .wl.on').forEach(k=>k.classList.remove('on'));
  if(LES[cur].xm)lightTree();staff();
@@ -548,6 +606,7 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
  const f=fingerOf(n),k=$(`#kb [data-m="${n.m}"]`),x=G.x(n.m),c=colOf(n.m),nx=notes[idx+1],lv=level(cur);
  $$('#kb [data-m]').forEach(e=>e.style.fill='');if(k){k.classList.add('tgt');k.style.fill=isBlack(n.m)?c:tint(c,.62)}
  const lab=$(`#kb .wl[data-l="${n.m}"]`);if(lab)lab.classList.add('on');
+ $$('#kb .wl.mv').forEach(k=>k.classList.remove('mv'));[n.sh,nx&&nx.sh].forEach(h=>{const e=h&&$(`#kb .wl[data-l="${h}"]`);if(e)e.classList.add('mv')});
  /* landmarks: always in the first lessons, otherwise at the first note, after a hand move and after a mistake */
  const showLm=lv===1||idx===0||n.sh||idx<=helpUntil;
  let mk=ringSvg(G,n.m);
@@ -555,47 +614,39 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
  mk+=pillSvg(x,n.m);
  /* the next hand move is shown one note early: a dashed thumb where the thumb will go */
  $('#marks').innerHTML=mk;
- $('#top').innerHTML=nx&&nx.sh&&G.x(nx.sh)!=null?`<circle class="ghost" cx="${G.x(nx.sh)}" cy="-34" r="22"/><text x="${G.x(nx.sh)}" y="-26" style="font:700 22px Fredoka,system-ui;text-anchor:middle;fill:#1d2340">✋1</text>`:'';
+ $('#top').innerHTML=nx&&nx.sh&&G.x(nx.sh)!=null?`<rect class="ghost" x="${G.x(nx.sh)-29}" y="-56" width="58" height="42" rx="21"/><text x="${G.x(nx.sh)}" y="-26" style="font:700 22px Fredoka,system-ui;text-anchor:middle;fill:#1d2340">✋1</text>`:'';
  const xs=hands[idx]?hands[idx].slice():defaultHand(G,60,f,n.m);if(f)xs[f]=x;
- const hg=$('#hand');hg.innerHTML=handSvg(xs,f);
+ const hg=$('#hand');hb=(handB[idx]||[]).slice();if(f)hb[f]=isBlack(n.m);hg.innerHTML=handSvg(xs,f,hb,'kh');
  /* the hand slides to its new place, so the child sees which way to move */
  if(lastThumb!=null&&Math.abs(lastThumb-xs[1])>1&&!reduced){hg.style.transition='none';hg.style.transform=`translateX(${lastThumb-xs[1]}px)`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{hg.style.transition='transform .7s cubic-bezier(.3,.7,.3,1)';hg.style.transform='translateX(0)'}))}
  else{hg.style.transition='none';hg.style.transform=''}
  lastThumb=xs[1];
  const big=$('#big');$('#bigl').textContent=nn(n.m);big.style.setProperty('--c',c);$('#bigf').textContent=f||'';
- $('#act').textContent=fill(t('play'),{x:nn(n.m)})+(f?` ${t('fn')[f]} (${f})`:'');
- let hint='';
+ setTxt('#act',fill(t('play'),{x:nn(n.m)})+(f?` ${t('fn')[f]} (${f})`:''));
  if(n.sh&&idx>0)setFb(fill(t('shiftNow'),{x:nn(n.sh)}),'sh');
- if(nx&&nx.sh)hint=fill(t('shiftNext'),{x:nn(nx.sh)});
- else if(cur===0&&idx===0)hint=t('first');
- else if(idx===0&&n.sh)hint=fill(t('thumbOn'),{x:nn(n.sh)})+' '+(t('lm')[n.m%12]||'');
- else if(showLm)hint=t('lm')[n.m%12]||'';
- else hint=lang==='sl'?LES[cur].tsl:LES[cur].ten;
- if(!micOn&&idx===0)hint=t('tapHint')+' '+hint;
- if(cur===0&&idx>0&&!(idx<=helpUntil))hint=t('timesLeft')(notes.length-idx);
- $('#hint').textContent=hint;
- drawT=performance.now();$('#lyric').textContent=(lang==='en'?n.ly:n.lys)||(nph>1?fill(t('part'),{a:n.ph+1,b:nph}):'')}
+ setHint(hintText());
+ drawT=performance.now();setTxt('#lyric',(lang==='en'?n.ly:n.lys)||(nph>1?fill(t('part'),{a:n.ph+1,b:nph}):''))}
 function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
- if(free){win=freeHist.slice(-10);st=0}else{st=Math.max(0,idx-2);win=notes.slice(st,st+10)}
- let g='';for(let s=2;s<=10;s+=2)g+=`<line x1="10" x2="600" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6" opacity=".75"/>`;
- g+=`<text x="14" y="${y(2)+12}" font-size="78" fill="var(--ink)">𝄞</text>`;
- win.forEach((n,i)=>{const x=120+i*48,cy=y(n.s),c=colOf(n.m),gi=st+i,isCur=free?i===win.length-1:gi===idx,past=!free&&gi<idx;
+ if(free){win=freeHist.slice(-7);st=0}else{st=Math.max(0,idx-1);win=notes.slice(st,st+7)}
+ let g='';for(let s=2;s<=10;s+=2)g+=`<line x1="6" x2="554" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6" opacity=".75"/>`;
+ g+=`<text x="12" y="${y(2)+12}" font-size="78" fill="var(--ink)">𝄞</text>`;
+ win.forEach((n,i)=>{const x=112+i*66,cy=y(n.s),c=colOf(n.m),gi=st+i,isCur=free?i===win.length-1:gi===idx,past=!free&&gi<idx;
   g+=`<g opacity="${past?.3:1}">`;
-  if(isCur)g+=`<circle cx="${x}" cy="${cy}" r="19" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  if(isCur)g+=`<circle cx="${x}" cy="${cy}" r="20" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
   for(let s=0;s>=n.s;s-=2)g+=`<line x1="${x-15}" x2="${x+15}" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6"/>`;
   for(let s=12;s<=n.s;s+=2)g+=`<line x1="${x-15}" x2="${x+15}" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6"/>`;
-  if(!free)g+=n.s<6?`<line x1="${x+8}" x2="${x+8}" y1="${cy}" y2="${cy-40}" stroke="${c}" stroke-width="2.6"/>`:`<line x1="${x-8}" x2="${x-8}" y1="${cy}" y2="${cy+40}" stroke="${c}" stroke-width="2.6"/>`;
+  if(!free)g+=n.s<6?`<line x1="${x+9.5}" x2="${x+9.5}" y1="${cy}" y2="${cy-40}" stroke="${c}" stroke-width="2.6"/>`:`<line x1="${x-9.5}" x2="${x-9.5}" y1="${cy}" y2="${cy+40}" stroke="${c}" stroke-width="2.6"/>`;
   if(n.n&&acc(n.n))g+=`<text x="${x-24}" y="${cy+8}" text-anchor="middle" font-size="24" fill="var(--ink)">${acc(n.n)<0?'♭':'♯'}</text>`;
-  g+=`<ellipse cx="${x}" cy="${cy}" rx="9.5" ry="7" fill="${c}" stroke="var(--ink)" stroke-width="${isCur?1.5:0}" transform="rotate(-20 ${x} ${cy})"/>`;
-  if(isCur||lv<3||free)g+=`<text x="${x}" y="146" text-anchor="middle" font-size="${isCur?26:19}" font-weight="700" fill="var(--ink)">${nn(n.m)}</text>`;
-  if(!free&&fingerOf(n))g+=`<text x="${x}" y="19" text-anchor="middle" font-size="${isCur?24:20}" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.sh?'✋':''}${fingerOf(n)}</text>`;
+  g+=`<ellipse cx="${x}" cy="${cy}" rx="11" ry="8" fill="${c}" stroke="var(--ink)" stroke-width="${isCur?1.5:0}" transform="rotate(-20 ${x} ${cy})"/>`;
+  if(isCur||lv<3||free)g+=`<text x="${x}" y="155" text-anchor="middle" font-size="${isCur?32:26}" font-weight="700" fill="var(--ink)">${nn(n.m)}</text>`;
+  if(!free&&fingerOf(n))g+=`<text x="${x}" y="12" text-anchor="middle" font-size="${isCur?31:26}" font-weight="700" fill="${n.sh?'var(--acc)':'var(--mut)'}">${n.sh?'✋':''}${fingerOf(n)}</text>`;
   g+='</g>'});
  $('#staff').innerHTML=g}
 function onNote(m,fromMic){if(!playing())return;if(!fromMic)lg(`screen key ${nn(m)}, expected ${notes[idx]?nn(notes[idx].m):'-'}`);
  const hb=$('#heard1');
  if(free){const mm=fromMic?near(m,null):m;if(G.x(mm)!=null)flash(mm,'ok');$('#bigl').textContent=nn(m);$('#big').style.setProperty('--c',colOf(m));$('#bigf').textContent='';
-  pop();hb.textContent=nn(m);hb.className='ok';$('#act').textContent=fill(t('freeHeard'),{x:nn(m)});
+  pop();hb.textContent=nn(m);hb.className='ok';setTxt('#act',fill(t('freeHeard'),{x:nn(m)}));
   freeHist.push({m,s:stepOf(['C','C','D','D','E','F','F','G','G','A','A','B'][m%12]+Math.min(6,Math.max(3,Math.floor(m/12)-1)))});if(freeHist.length>20)freeHist.shift();staff();return}
  if(idx>=notes.length)return;const n=notes[idx],now=performance.now();
  const shown=fromMic?near(m,n.m):m;
@@ -604,11 +655,11 @@ function onNote(m,fromMic){if(!playing())return;if(!fromMic)lg(`screen key ${nn(
   setFb(fill(okCount===1&&cur===0?t('okFirst'):t('ok'),{x:nn(m)}),'ok');idx++;pop();
   if(idx>=notes.length){draw();setTimeout(finish,500)}else draw()}
  /* right after a hand move (or at the very first note) a wrong key is not counted: the hand is still travelling */
- else if(n.sh&&now-drawT<2500||idx===0&&now-drawT<1500){flash(shown,'bad');hb.className='bad';setFb(fill(t('bad'),{x:nn(m)}),'bad');$('#hint').textContent=fill(t('grace'),{x:nn(n.sh||n.m)})}
+ else if(n.sh&&now-drawT<2500||idx===0&&now-drawT<1500){flash(shown,'bad');hb.className='bad';setFb(fill(t('bad'),{x:nn(m)}),'bad');setHint(fill(t('grace'),{x:nn(n.sh||n.m)}))}
  else{wrong++;flash(shown,'bad');hb.className='bad';helpUntil=idx;setFb(fill(t('bad'),{x:nn(m)}),'bad');
   /* tell the child which way to go from the key they pressed */
   const dx=(G.x(n.m)-(G.x(shown)!=null?G.x(shown):G.x(n.m)))/KW,d=dx<0?t('left'):t('right'),k=Math.round(Math.abs(dx));
-  $('#hint').textContent=Math.abs(dx)<1?fill(t('just'),{x:nn(n.m),d}):fill(t('far'),{x:nn(n.m),n:t('keys')(k),d});
+  setHint(Math.abs(dx)<1?fill(t('just'),{x:nn(n.m),d}):fill(t('far'),{x:nn(n.m),n:t('keys')(k),d}));
   $('#marks').insertAdjacentHTML('afterbegin',lmSvg(G,n.m))}}
 function pop(){const b=$('#big');b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),150)}
 function finish(){addLog(true);const s=wrong<=2?3:wrong<=6?2:1;if(s>(stars[cur]||0)){stars[cur]=s;save('pk-stars',stars)}
@@ -617,9 +668,9 @@ function finish(){addLog(true);const s=wrong<=2?3:wrong<=6?2:1;if(s>(stars[cur]|
  $('#ovhome').textContent=t('home');$('#ovagain').textContent=t('more');$('#ovnext').textContent=t('next');$('#ovnext').style.display=cur<LES.length-1?'':'none';$('#ov').style.display='grid'}
 /* the example phrase: the mic pauses while the iPad plays (its own sound must not count), keys light up in blue with a note symbol */
 function stopListen(){timers.forEach(clearTimeout);timers=[];oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];
- if(demo){demo=false;quietUntil=performance.now()+250;$('#listen').textContent=t('listen');if(notes[idx])$('#hint').textContent=$('#hint').dataset.keep||''}}
+ if(demo){demo=false;quietUntil=performance.now()+250;$('#listen').textContent=t('listen');if(notes[idx])setHint($('#hint').dataset.keep||'')}}
 $('#listen').onclick=()=>{if(demo){stopListen();return}const n0=notes[idx]||notes[0];if(!n0)return;const ph=n0.ph;let when=0;const q=.21;
- demo=true;$('#listen').textContent=t('stop');$('#hint').dataset.keep=$('#hint').textContent;$('#hint').textContent=t('listening');
+ demo=true;$('#listen').textContent=t('stop');$('#hint').dataset.keep=$('#hint').textContent;setHint(t('listening'));
  notes.forEach(n=>{if(n.ph!==ph)return;tone(n.m,when,n.d*q*1.1);const m=n.m,d=n.d*q*1000;timers.push(setTimeout(()=>flash(m,'demo',Math.max(250,d-40)),when*1000));when+=n.d*q});
  timers.push(setTimeout(stopListen,when*1000+300))};
 $('#again').onclick=()=>{stopListen();idx=0;wrong=0;okCount=0;helpUntil=-1;prevT=0;units=[];$('#rh').textContent='';setFb('','');draw()};
@@ -709,7 +760,7 @@ let free=false,lesT=0,drawT=0,prevT=0,units=[],freeHist=[];
 $('#freeb').onclick=()=>{if(!micOn)startMic();wake();stopListen();free=true;buildKb(KEYS);notes=[];idx=0;freeHist=[];document.body.classList.remove('xmas','lv3');document.body.classList.add('free');
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=t('freeT');kbLabels();paintMic();
  $$('#kb .tgt').forEach(k=>k.classList.remove('tgt'));$('#marks').innerHTML='';$('#hand').innerHTML='';
- $('#bigl').textContent='?';$('#big').style.setProperty('--c','#6b6f86');$('#bigf').textContent='';setFb('','');$('#act').textContent=t('freeSay');$('#hint').textContent=t('freeHint');
+ $('#bigl').textContent='?';$('#big').style.setProperty('--c','#6b6f86');$('#bigf').textContent='';setFb('','');setTxt('#act',t('freeSay'));setHint(t('freeHint'));
  $('#heard1').textContent='–';$('#heard1').className='';$('#heardl').textContent=t('heard');$('#rh').textContent='';$('#lyric').textContent='';staff();scrollTo(0,0)};
 /* ---------- rhythm hints: compares the time between correct notes with the written durations, never counts as a mistake ---------- */
 function rhythm(now){if(!load('pk-rhy',false)){prevT=now;return}
