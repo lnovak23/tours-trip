@@ -47,10 +47,12 @@ with sync_playwright() as p:
     check('hand move announced one note early', 'palec na G' in txt('#hint') and pg.locator('#top .ghost').count() == 1, txt('#hint'))
     thumb0 = pg.evaluate("document.querySelector('#hand .fnum[data-k=\"1\"]').getAttribute('x')")
     key(64); pg.wait_for_timeout(900)
-    check('hand move shown on the move note', 'Premakni roko' in txt('#fbk') and txt('#bigl') == 'D' and txt('#bigf') == '5', txt('#fbk'))
+    check('hand move shown on the move note', 'Premakni roko desno' in txt('#act') and 'palec na G' in txt('#hint').lower().replace(' g', ' G') and txt('#bigl') == 'D' and txt('#bigf') == '5', txt('#act') + ' / ' + txt('#hint'))
+    check('move state: yellow block, arrow, old hand', pg.locator('.say.mvg').count() == 1 and pg.locator('#top .mvarr').count() == 1 and pg.locator('#old .old').count() == 1)
     thumb1 = pg.evaluate("document.querySelector('#hand .fnum[data-k=\"1\"]').getAttribute('x')")
     check('drawn hand moved to G', thumb0 != thumb1, f'{thumb0} -> {thumb1}')
     key(74); pg.wait_for_timeout(350); check('repeated D: first D counted', txt('#bigl') == 'D' and txt('#bigf') == '5')
+    check('move state ends with the right note', pg.locator('.say.mvg').count() == 0 and pg.locator('#top .mvarr').count() == 0 and pg.locator('#old .old').count() == 0)
     key(74); pg.wait_for_timeout(350); check('repeated D: second D moves on to H', txt('#bigl') == 'H', txt('#bigl'))
     # v17: letter on the key the thumb moves to, finger on a black key, keyboard never moves, readable Christmas end card
     pg.click('#back'); pg.click('.les[data-i="12"]'); pg.wait_for_timeout(200)
