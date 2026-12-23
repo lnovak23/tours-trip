@@ -69,7 +69,7 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 .lyric{min-height:24px;color:var(--mut);text-align:center;margin:2px 0 0;font-size:18px}
 .staff{width:100%;height:clamp(92px,15vh,150px);display:block}
 .coach{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr) auto;grid-template-areas:"big say mus heard";gap:14px;align-items:center;min-height:112px;padding:4px 2px}
-.bigw{grid-area:big;display:flex;gap:10px;align-items:center}.say{grid-area:say}.mus{grid-area:mus;min-width:0}.coach .heard{grid-area:heard}
+.bigw{grid-area:big;position:relative;z-index:1;display:flex;gap:10px;align-items:center}.say{grid-area:say}.mus{grid-area:mus;min-width:0}.coach .heard{grid-area:heard}
 .mus .lyric{margin:0;height:24px;line-height:24px;font-size:18px;white-space:nowrap}.mus .staff{height:clamp(100px,18vh,160px)}
 .big{position:relative;width:100px;height:100px;border-radius:26px;display:grid;place-items:center;font-size:58px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--c,#888) 22%,#fff);border:5px solid var(--c,#888);transition:transform .15s}
 .big.pop{transform:scale(1.1)}
@@ -80,6 +80,11 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 #fbk{font-size:20px;font-weight:700;height:28px;line-height:28px;white-space:nowrap}
 #fbk.ok{color:var(--ok)}#fbk.bad{color:#c0262c}#fbk.sh{color:#b45309}
 #act{font-size:clamp(24px,3vw,32px);font-weight:700;height:38px;line-height:38px;white-space:nowrap}
+/* the moment to move the hand: the whole text block turns yellow (a shadow, so nothing changes size), an arrow and a shadow of the old hand show the way */
+.say.mvg{background:#ffd23f;box-shadow:0 0 0 9px #ffd23f;border-radius:14px;color:#1d2340}
+.say.mvg #fbk,.say.mvg #act,.say.mvg #hint{color:#1d2340!important}
+.say.pre #hint{color:#a04a00;font-weight:700}body.xmas .say.pre #hint{color:#ffd23f}
+.old{fill:#ffd23f;opacity:.5}.mvarr{fill:#ffd23f;stroke:#1d2340;stroke-width:4;stroke-linejoin:round}
 #hint{font-size:19px;line-height:1.3;color:var(--mut);height:50px;font-weight:500}
 .heard{display:grid;justify-items:center;gap:2px;min-width:96px;color:var(--mut);font-size:15px}
 .heard b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--paper);font-size:30px;color:var(--ink);border:3px solid #d8ccb2}
@@ -98,7 +103,7 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 .lv3 .kbs .wl:not(.c):not(.on):not(.mv){display:none}
 .kbs .wl.mv{fill:var(--acc);font-weight:700}
 .kbs .mcd{fill:var(--acc);pointer-events:none}
-#marks,#hand,#top,#fx{pointer-events:none}
+#marks,#old,#hand,#top,#fx{pointer-events:none}
 .pill rect{fill:#fff;stroke-width:5}.pill text{font:700 26px Fredoka,system-ui,sans-serif;fill:#1d2340;text-anchor:middle}
 .lm{fill:none;stroke:var(--amber);stroke-width:3.5;stroke-dasharray:9 7;stroke-linecap:round;opacity:.85}
 .ring{fill:none;stroke:#1d2340;stroke-width:5}
@@ -108,7 +113,7 @@ body.caps .dbg,body.caps .setup{text-transform:none;letter-spacing:normal}
 .nail{fill:url(#gN);stroke:#d08b72;stroke-width:1}.nail.on{fill:#ffd9d6;stroke:#a92a31}
 .fnum{font:700 23px Fredoka,system-ui,sans-serif;text-anchor:middle;fill:#6b3a22}.fnum.on{fill:#fff}
 .arr{fill:#1d2340}body.xmas .arr{fill:#fff}
-.ghost{fill:#fff;stroke:#1d2340;stroke-width:3;stroke-dasharray:7 6}
+.ghost{fill:#fff;stroke:#f5a524;stroke-width:3;stroke-dasharray:7 6}
 .badge text{font:700 26px Fredoka,system-ui,sans-serif;text-anchor:middle;fill:#fff}
 #hand{transition:none}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:6px}
@@ -234,7 +239,7 @@ const T={
   play:'Zaigraj {x}',fn:['','s palcem','s kazalcem','s sredincem','s prstancem','z mezincem'],
   okFirst:'✓ Slišim {x}! Tako je.',ok:'✓ Slišim {x}.',bad:'✕ To je bil {x}.',left:'levo',right:'desno',just:'{x} je tik {d}.',far:'{x} je {n} {d}.',
   keys:n=>['','ena tipka','dve tipki','tri tipke','štiri tipke'][n]||n+' tipk',
-  shiftNow:'✋ Premakni roko: palec na {x}.',shiftNext:'Potem premakni roko: palec na {x}.',grace:'Najprej premakni roko: palec na {x}.',
+  shiftNow:'Premakni roko {d}!',shiftNext:'✋ Nato premakni roko {d}: palec na {x}.',shiftDo:'Palec na {x}.',grace:'Najprej premakni roko: palec na {x}.',
   timesLeft:n=>n===1?'Še enkrat.':n===2?'Še dvakrat.':`Še ${n}-krat.`,
   first:'Poišči dve črni tipki na sredini. C je tik levo od njiju.',thumbOn:'Palec položi na {x}.',tapHint:'Tapni tipko s puščico.',heard:'slišim',
   lm:{0:'C je tik levo od dveh črnih tipk.',2:'D je med dvema črnima tipkama.',4:'E je tik desno od dveh črnih tipk.',5:'F je tik levo od treh črnih tipk.',7:'G je med prvo in drugo od treh črnih tipk.',9:'A je med drugo in tretjo od treh črnih tipk.',10:'B je zadnja od treh črnih tipk.',11:'H je tik desno od treh črnih tipk.'},
@@ -258,7 +263,7 @@ const T={
   play:'Play {x}',fn:['','with your thumb','with your pointer finger','with your middle finger','with your ring finger','with your little finger'],
   okFirst:'✓ I hear {x}! Well done.',ok:'✓ I hear {x}.',bad:'✕ That was {x}.',left:'to the left',right:'to the right',just:'{x} is right next to it, {d}.',far:'{x} is {n} {d}.',
   keys:n=>n===1?'one key':n===2?'two keys':n+' keys',
-  shiftNow:'✋ Move your hand: thumb on {x}.',shiftNext:'Then move your hand: thumb on {x}.',grace:'Move your hand first: thumb on {x}.',
+  shiftNow:'Move your hand {d}!',shiftNext:'✋ Then move your hand {d}: thumb on {x}.',shiftDo:'Thumb on {x}.',grace:'Move your hand first: thumb on {x}.',
   timesLeft:n=>n===1?'One more time.':n===2?'Two more times.':`${n} more times.`,
   first:'Find the two black keys in the middle of the keyboard. C is the white key just left of them.',thumbOn:'Put your thumb on {x}.',tapHint:'Tap the key with the arrow.',heard:'I hear',
   lm:{0:'C is just left of the two black keys.',2:'D is between the two black keys.',4:'E is just right of the two black keys.',5:'F is just left of the three black keys.',7:'G is between the first and second of the three black keys.',9:'A is between the second and third of the three black keys.',10:'B♭ is the last of the three black keys.',11:'B is just right of the three black keys.'},
@@ -301,7 +306,7 @@ const LES=[
 const GROUPS=[[0,1,2],[3,4],[5,6,7,8,9,10,11,12,13]];
 /* how much help a lesson shows: 1 = landmarks and all key names, 2 = landmarks at the start and after a mistake, 3 = names only on the target key and on C */
 const level=i=>i<=2?1:i<=4?2:3;
-const VER=17;
+const VER=18;
 let lang=load('pk-lang','sl'),stars=load('pk-stars',{}),sens=load('pk-sens',5);
 const t=k=>T[lang][k];
 const nn=m=>NM[lang][((m%12)+12)%12];
@@ -507,7 +512,9 @@ function handSvg(xs0,cur,blk,id){const xs=xs0.slice(),bk=blk||[],bot=370,n1=v=>v
    `<text class="fnum${act?' on':''}" data-k="${f.k}" x="${n1(np[0])}" y="${n1(np[1]+8)}">${f.k}</text>`;
   if(act)on=body+dt;else{shade+=body;det+=dt}});
  /* separate paths, not one: overlapping parts drawn in opposite directions would leave holes */
- const all=[back,...F.map(f=>f.d)].map(d=>`<path d="${d}"/>`).join(''),dim=[2,3,4,5].map(k=>`<path class="crease" d="M${n1(kx[k]-9)} ${ky[k]+8}q9 -7 18 0"/>`).join('');
+ const all=[back,...F.map(f=>f.d)].map(d=>`<path d="${d}"/>`).join('');
+ if(id==='old')return `<g class="old">${all}</g>`;
+ const dim=[2,3,4,5].map(k=>`<path class="crease" d="M${n1(kx[k]-9)} ${ky[k]+8}q9 -7 18 0"/>`).join('');
  /* the outline of the finger to play is drawn again so it stands in front of its neighbours */
  const cf=F.find(f=>f.k===cur),over=cf&&bk[cur]?`<path d="${cf.d}" class="sko" style="stroke-width:3"/><path d="${cf.d}" class="sk"/><path d="${back}" class="sk"/>`:'';
  return `<defs>${def}</defs><g class="sh1" transform="translate(6 7)">${all}</g><g class="sh1" transform="translate(3 3)">${all}</g><g class="sko">${all}</g><g class="sk">${all}</g>${shade}${det}${over}${dim}${on}`}
@@ -516,7 +523,7 @@ function defaultHand(g,thumb,cur,m){const base=g.wi[thumb]!=null?g.wi[thumb]:0,x
 /* ---------- lesson keyboard ---------- */
 let G;
 function buildKb(keys){G=geo(keys);
- $('#kb').innerHTML=`<g id="keys">${keysSvg(keys,true)}</g><g id="marks"></g><g id="hand"></g><g id="top"></g><g id="fx"></g>`;
+ $('#kb').innerHTML=`<g id="keys">${keysSvg(keys,true)}</g><g id="marks"></g><g id="old"></g><g id="hand"></g><g id="top"></g><g id="fx"></g>`;
  $('#kb').setAttribute('viewBox',`0 -62 ${G.w} ${keys===KEYS?272:410}`);
  $('#kb').setAttribute('preserveAspectRatio',keys===KEYS?'xMidYMid meet':'xMidYMax meet')}
 buildKb(KEYS);
@@ -563,7 +570,7 @@ $('#chip0').onclick=$('#chip1').onclick=()=>{if(!micOn)startMic()};
 $('#sens').value=sens;$('#sens').oninput=e=>{sens=+e.target.value;save('pk-sens',sens);$('#sensv').textContent=sens};
 
 /* ---------- play ---------- */
-let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[],demo=false,hands=[],handB=[],lastThumb=null,okCount=0,helpUntil=-1;
+let cur=0,notes=[],idx=0,wrong=0,nph=1,timers=[],demo=false,hands=[],handB=[],lastThumb=null,lastHand=null,mvAnim=null,okCount=0,helpUntil=-1;
 const playing=()=>$('#play').style.display==='flex';
 /* for every note: where each finger of the right hand sits (x on the keyboard), from the lesson's fingering */
 function buildHands(){hands=[];handB=[];let seg=[];const lf=LES[cur].f;
@@ -579,7 +586,7 @@ function buildHands(){hands=[];handB=[];let seg=[];const lf=LES[cur].f;
 function open(i){if(!micOn)startMic();wake();stopListen();cur=i;free=false;save('pk-last',i);document.body.classList.remove('free');lesT=Date.now();prevT=0;units=[];$('#rh').textContent='';const l=LES[i];notes=[];nph=l.ph.length;
  l.ph.forEach((p,pi)=>{const ns=p[0].split(' '),ds=p[1].split(' '),fs=p[3]?p[3].split(' '):[];ns.forEach((n,j)=>{const fx=(fs[j]||'').split('>');
   notes.push({n,m:midi(n),s:stepOf(n),d:+ds[j],ph:pi,ly:p[2],lys:p[4]||'',fg:+fx[0]||0,sh:fx[1]?midi(fx[1]+'4'):0})})});
- buildKb(lessonKeys(notes));idx=0;wrong=0;okCount=0;helpUntil=-1;lastThumb=null;buildHands();document.body.classList.toggle('xmas',!!l.xm);document.body.classList.toggle('lv3',level(i)===3);if(l.xm)buildTree();
+ buildKb(lessonKeys(notes));idx=0;wrong=0;okCount=0;helpUntil=-1;lastThumb=lastHand=null;buildHands();document.body.classList.toggle('xmas',!!l.xm);document.body.classList.toggle('lv3',level(i)===3);if(l.xm)buildTree();
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=`${i+1}. ${l[lang]}`;$('#heard1').textContent='–';$('#heard1').className='';$('#heardl').textContent=t('heard');
  $('#listen').textContent=t('listen');$('#again').textContent=t('again');kbLabels();paintMic();setFb('','');draw();scrollTo(0,0);lgFr=[];lgAu=[];lg(`=== lesson ${i+1} ${l.sl}: ${notes.map(n=>nn(n.m)).join(' ')}`)}
 const fingerOf=n=>n?n.fg||(LES[cur].f&&FING[n.m])||0:0;
@@ -588,8 +595,14 @@ function fit(e){e.style.fontSize='';let z=parseFloat(getComputedStyle(e).fontSiz
 function setTxt(s,x){const e=$(s);e.textContent=x;fit(e)}
 const setHint=x=>setTxt('#hint',x);
 function setFb(txt,cls){$('#fbk').className=cls||'';setTxt('#fbk',txt)}
+/* the hand has to move before note i: -1 left, 1 right, 0 stays */
+function moveDir(i){const n=notes[i];if(!i||!n||!n.sh||!hands[i])return 0;const d=hands[i][1]-hands[i-1][1];return Math.abs(d)<2?0:d<0?-1:1}
+const dirTxt=d=>t(d<0?'left':'right');
+const playTxt=(n,f)=>fill(t('play'),{x:nn(n.m)})+(f?` ${t('fn')[f]} (${f})`:'');
 function hintText(){const n=notes[idx],nx=notes[idx+1],lv=level(cur),lm=t('lm')[n.m%12]||'';let h;
- if(nx&&nx.sh)h=fill(t('shiftNext'),{x:nn(nx.sh)});
+ const md=moveDir(idx),nd=moveDir(idx+1);
+ if(md)h=fill(t('shiftDo'),{x:nn(n.sh)})+' '+playTxt(n,fingerOf(n))+'.';
+ else if(nd)h=fill(t('shiftNext'),{x:nn(nx.sh),d:dirTxt(nd)});
  else if(cur===0&&idx===0)h=t('first');
  else if(idx===0&&n.sh)h=fill(t('thumbOn'),{x:nn(n.sh)})+' '+lm;
  else if(lv===1||idx===0||n.sh||idx<=helpUntil)h=lm;
@@ -614,17 +627,25 @@ function draw(){const n=notes[idx];$('#pg').style.width=idx/notes.length*100+'%'
  mk+=pillSvg(x,n.m);
  /* the next hand move is shown one note early: a dashed thumb where the thumb will go */
  $('#marks').innerHTML=mk;
- $('#top').innerHTML=nx&&nx.sh&&G.x(nx.sh)!=null?`<rect class="ghost" x="${G.x(nx.sh)-29}" y="-56" width="58" height="42" rx="21"/><text x="${G.x(nx.sh)}" y="-26" style="font:700 22px Fredoka,system-ui;text-anchor:middle;fill:#1d2340">✋1</text>`:'';
+ const ndr=moveDir(idx+1),gx=ndr?G.x(nx.sh):null;
+ $('#top').innerHTML=gx!=null?`<rect class="ghost" x="${gx-29}" y="-56" width="58" height="42" rx="21"/><text x="${gx}" y="-27" style="font:700 22px Fredoka,system-ui;text-anchor:middle;fill:#1d2340">✋1</text>`:'';
  const xs=hands[idx]?hands[idx].slice():defaultHand(G,60,f,n.m);if(f)xs[f]=x;
  const hg=$('#hand');hb=(handB[idx]||[]).slice();if(f)hb[f]=isBlack(n.m);hg.innerHTML=handSvg(xs,f,hb,'kh');
- /* the hand slides to its new place, so the child sees which way to move */
- if(lastThumb!=null&&Math.abs(lastThumb-xs[1])>1&&!reduced){hg.style.transition='none';hg.style.transform=`translateX(${lastThumb-xs[1]}px)`;
+ /* moving the hand: the old place stays as a yellow shadow, an arrow points the way, and the hand shows the move three times, then waits */
+ if(mvAnim){mvAnim.cancel();mvAnim=null}
+ hg.style.transition='none';hg.style.transform='';$('#old').innerHTML='';
+ if(moveDir(idx)&&lastHand){const d=xs[1]-lastHand[1],mid=h=>(h[2]+h[5])/2,L=Math.max(74,Math.abs(d)),c=(mid(xs)+mid(lastHand))/2,y=312,q=d<0?-1:1,X=v=>c+q*v;
+  $('#old').innerHTML=handSvg(lastHand,0,[],'old');
+  $('#top').innerHTML+=`<path class="mvarr" d="M${X(-L/2)} ${y-11}H${X(L/2-26)}V${y-27}L${X(L/2+8)} ${y}L${X(L/2-26)} ${y+27}V${y+11}H${X(-L/2)}Z"/>`;
+  if(!reduced&&hg.animate){const from=`translateX(${-d}px)`,to='translateX(0)';
+   mvAnim=hg.animate([{transform:from,opacity:0,offset:0},{transform:from,opacity:1,offset:.1},{transform:from,opacity:1,offset:.2,easing:'cubic-bezier(.3,.7,.3,1)'},{transform:to,opacity:1,offset:.6},{transform:to,opacity:1,offset:1}],{duration:2200,iterations:3})}}
+ else if(lastThumb!=null&&Math.abs(lastThumb-xs[1])>1&&!reduced){hg.style.transform=`translateX(${lastThumb-xs[1]}px)`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{hg.style.transition='transform .7s cubic-bezier(.3,.7,.3,1)';hg.style.transform='translateX(0)'}))}
- else{hg.style.transition='none';hg.style.transform=''}
+ lastHand=xs.slice();
  lastThumb=xs[1];
  const big=$('#big');$('#bigl').textContent=nn(n.m);big.style.setProperty('--c',c);$('#bigf').textContent=f||'';
- setTxt('#act',fill(t('play'),{x:nn(n.m)})+(f?` ${t('fn')[f]} (${f})`:''));
- if(n.sh&&idx>0)setFb(fill(t('shiftNow'),{x:nn(n.sh)}),'sh');
+ const md=moveDir(idx),nd=moveDir(idx+1),say=$('.say');say.classList.toggle('mvg',!!md);say.classList.toggle('pre',!md&&!!nd);
+ setTxt('#act',md?fill(t('shiftNow'),{d:dirTxt(md)}):playTxt(n,f));
  setHint(hintText());
  drawT=performance.now();setTxt('#lyric',(lang==='en'?n.ly:n.lys)||(nph>1?fill(t('part'),{a:n.ph+1,b:nph}):''))}
 function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
@@ -632,6 +653,7 @@ function staff(){const y=s=>112-s*7,lv=level(cur);let st,win;
  let g='';for(let s=2;s<=10;s+=2)g+=`<line x1="6" x2="554" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6" opacity=".75"/>`;
  g+=`<text x="12" y="${y(2)+12}" font-size="78" fill="var(--ink)">𝄞</text>`;
  win.forEach((n,i)=>{const x=112+i*66,cy=y(n.s),c=colOf(n.m),gi=st+i,isCur=free?i===win.length-1:gi===idx,past=!free&&gi<idx;
+  if(!free&&moveDir(gi)&&!past)g+=`<line x1="${x-34}" x2="${x-34}" y1="22" y2="140" stroke="#f5a524" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>`;
   g+=`<g opacity="${past?.3:1}">`;
   if(isCur)g+=`<circle cx="${x}" cy="${cy}" r="20" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
   for(let s=0;s>=n.s;s-=2)g+=`<line x1="${x-15}" x2="${x+15}" y1="${y(s)}" y2="${y(s)}" stroke="var(--line)" stroke-width="1.6"/>`;
@@ -757,7 +779,7 @@ $('#sendb').onclick=()=>{if(!recFile)return;
 
 /* ---------- free play: shows whatever is heard, on the keyboard and on the staff ---------- */
 let free=false,lesT=0,drawT=0,prevT=0,units=[],freeHist=[];
-$('#freeb').onclick=()=>{if(!micOn)startMic();wake();stopListen();free=true;buildKb(KEYS);notes=[];idx=0;freeHist=[];document.body.classList.remove('xmas','lv3');document.body.classList.add('free');
+$('#freeb').onclick=()=>{if(!micOn)startMic();wake();stopListen();free=true;buildKb(KEYS);notes=[];idx=0;freeHist=[];$('.say').classList.remove('mvg','pre');document.body.classList.remove('xmas','lv3');document.body.classList.add('free');
  $('#home').style.display='none';$('#play').style.display='flex';$('#pt').textContent=t('freeT');kbLabels();paintMic();
  $$('#kb .tgt').forEach(k=>k.classList.remove('tgt'));$('#marks').innerHTML='';$('#hand').innerHTML='';
  $('#bigl').textContent='?';$('#big').style.setProperty('--c','#6b6f86');$('#bigf').textContent='';setFb('','');setTxt('#act',t('freeSay'));setHint(t('freeHint'));
