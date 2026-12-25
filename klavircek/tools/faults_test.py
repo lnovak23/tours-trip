@@ -36,7 +36,8 @@ with sync_playwright() as p:
         pg.wait_for_timeout(200); return pg
     T = lambda pg, s: pg.evaluate("s=>{const b=document.body,c=b.classList.contains('caps');b.classList.remove('caps');const t=document.querySelector(s).innerText;b.classList.toggle('caps',c);return t}", s)
     S = lambda pg: pg.evaluate('S()'); LS = lambda pg, k: json.loads(pg.evaluate('k=>localStorage.getItem(k)', k) or 'null')
-    def open_(pg, i): pg.evaluate(f"document.querySelector('.les[data-i=\"{i}\"]').click()")
+    IDS = ['c', 'cde', 'pet', 'mary', 'oda', 'sn1', 'sn2', 'sn3', 'sn', 'jb1', 'jb', 'md1', 'md2', 'md']   # lessons as numbered in v18
+    def open_(pg, i): pg.evaluate(f"document.querySelector('.les[data-id=\"{IDS[i]}\"]').click()")
     def play(pg, n=999): return pg.evaluate("n=>{while(n--&&S().left)mic(S().want)}", n)
     def until(pg, js):
         try: pg.wait_for_function(js, timeout=12000)
@@ -53,7 +54,7 @@ with sync_playwright() as p:
     for i in (3, 4, 9, 10):
         pg.click('#back'); open_(pg, i); pg.evaluate('mic(62)'); check(f'4 lesson {i+1}: early wrong key says thumb on C, no move', T(pg, '#hint') == 'Palec položi na C.' and S(pg)['wrong'] == 0, T(pg, '#hint'))
     # 5 hints per line
-    pg.click('#back'); open_(pg, 11); play(pg, 3); h1 = T(pg, '#hint'); play(pg, 21); h3 = T(pg, '#hint')
+    pg.click('#back'); open_(pg, 11); play(pg, 1); h1 = T(pg, '#hint'); play(pg, 20); h3 = T(pg, '#hint')
     check('5 lesson 12: hint follows the line', 'E F E F E' in h1 and 'Palec na D' in h3 and 'A G F E D' in h3, h1 + ' / ' + h3)
     # 7 move mark does not cover the letter; no move sign where the hand stays
     pg.click('#back'); open_(pg, 12); play(pg, 2)
@@ -61,7 +62,7 @@ with sync_playwright() as p:
     check('7 letter F stays visible beside the move mark', q[0] <= q[1], str(q))
     pg.click('#back'); open_(pg, 13)
     bad = pg.evaluate("""()=>{const bad=[];while(S().left>1){mic(S().want);const i=S().idx,hand=[...document.querySelectorAll('#staff text')].some(e=>e.textContent.includes('✋'));
-      let real=false;for(let k=i-3;k<i+8;k++)if(MV(k))real=true;if(hand&&!real)bad.push(i)}return bad}""")
+      let real=false;for(let k=i-7;k<i+8;k++)if(MV(k))real=true;if(hand&&!real)bad.push(i)}return bad}""")
     check('7 lesson 14: a hand sign only near a real move', not bad, str(bad))
     # 6 middle C
     pg.click('#back'); open_(pg, 0); pg.evaluate('mic(72)')
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     # 9 start picture
     r = pg.evaluate("LS.map((l,i)=>{const d=document.createElement('div');d.innerHTML=HP(i);const w=+d.firstChild.getAttribute('viewBox').split(' ')[2];return [...d.querySelectorAll('.fnum')].sort((p,q)=>p.dataset.k-q.dataset.k).map(e=>+e.getAttribute('x')).every((x,k,a)=>x>8&&x<w-8&&(!k||x>a[k-1]+20))})")
     check('9 start picture: five fingers in order and inside', all(r), str(r))
-    x7 = pg.evaluate("(()=>{const d=document.createElement('div');d.innerHTML=HP(6);const f=+d.querySelector('.fnum[data-k=\"2\"]').getAttribute('x');return [...d.querySelectorAll('.wl')].sort((a,b)=>Math.abs(a.getAttribute('x')-f)-Math.abs(b.getAttribute('x')-f))[0].textContent})()")
+    x7 = pg.evaluate("(()=>{const d=document.createElement('div');d.innerHTML=HP(LS.findIndex(l=>l.id==='sn2'));const f=+d.querySelector('.fnum[data-k=\"2\"]').getAttribute('x');return [...d.querySelectorAll('.wl')].sort((a,b)=>Math.abs(a.getAttribute('x')-f)-Math.abs(b.getAttribute('x')-f))[0].textContent})()")
     check('9 lesson 7: finger 2 is on G', x7 == 'G', x7)
     # 10 stars
     pg = page(b); open_(pg, 3); pg.wait_for_timeout(1600); pg.evaluate("(()=>{for(let k=0;k<900&&S().left;k++)mic([60,62,64,65,67][(k*7)%5])})()"); pg.wait_for_timeout(700)

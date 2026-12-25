@@ -26,3 +26,5 @@ jobs:
         run: python klavircek/tools/ui_test.py
       - name: Faults fixed in v19
         run: python klavircek/tools/faults_test.py
+      - name: Teaching features
+        run: python klavircek/tools/learn_test.py && python klavircek/tools/concert_mic_test.py
