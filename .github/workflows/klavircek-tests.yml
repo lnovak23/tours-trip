@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright numpy && python -m playwright install --with-deps chromium && sudo apt-get install -y espeak-ng
       - name: Script syntax
-        run: python -c "import re;s=open('klavircek/index.html',encoding='utf-8').read();open('/tmp/app.js','w').write(re.search(r'<script>(.*)</script>',s,re.S).group(1))" && node --check /tmp/app.js
+        run: python -c "import re;s=open('klavircek/index.html',encoding='utf-8').read();open('/tmp/app.js','w').write(re.search(r'<script>(.*)</script>',s,re.S).group(1))" && node --check /tmp/app.js && node --check klavircek/sw.js
       - name: Detection tests
         run: python klavircek/tools/run_tests.py
       - name: Speech next to the keyboard
@@ -24,3 +24,5 @@ jobs:
         run: JOBS=2 python klavircek/tools/run_held_tests.py
       - name: Lesson flow by touch
         run: python klavircek/tools/ui_test.py
+      - name: Faults fixed in v19
+        run: python klavircek/tools/faults_test.py
