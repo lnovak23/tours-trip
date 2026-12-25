@@ -28,7 +28,7 @@ def duration(f):
 
 def play(f):
     # stop before the fake microphone loops the file again
-    out = subprocess.run([sys.executable, str(HERE / "mic_test.py"), str(f), "5", f"{duration(f) - 0.2:.1f}"],
+    out = subprocess.run([sys.executable, str(HERE / "mic_test.py"), str(f), "sn1", f"{duration(f) - 0.2:.1f}"],
                          capture_output=True, text=True, timeout=180).stdout
     return re.findall(r"^\[\d+, '([A-Za-z#]+)'", out, re.M), ("errors: []" in out), re.findall(r"^LOG (.*)$", out, re.M)
 

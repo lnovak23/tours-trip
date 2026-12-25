@@ -12,6 +12,8 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 ## Files
 
 - `index.html`: the whole app in one file (HTML, CSS, JS). No build step.
+- `sw.js`: offline copy (v19). Network first (4 s), then the stored copy; requests with `?chk=` (update check) are never intercepted. `fonts/`: Fredoka (OFL), served locally.
+- `tools/faults_test.py`: the faults found in the review of v18 must stay fixed (direction, lost microphone, stars, log, undo, set-up, offline).
 - `tools/make_test_wav.py`: makes a synthetic recording of keyboard notes (quiet or loud, with noise).
 - `tools/make_hard_wav.py`: harsher synthetic recording (reverb, noise, hum, clicks, AGC, a wrong note, noise only).
 - `tools/run_tests.py`: the regression suite; also runs in GitHub Actions (`.github/workflows/klavircek-tests.yml`) on every push touching `klavircek/`.
@@ -33,8 +35,9 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 - Silent Night lessons (`xm:1`) use a Christmas theme: night sky, snow, a tree whose lights turn on note by note, star and "Vesel božič!" at the end.
 - The finger number is shown on the target key, above each note on the staff, and on a drawn right hand (finger 1 to 5) with the current finger in red.
 - Slovenian is the default (note names C D E F G A H), English toggle.
-- Only the pitch class is checked, not the octave.
-- Jingle Bells (`JB`, right hand in C position, lessons 10 and 11). The eighth notes of bar 6 are simplified to quarters, so no same-note repeat is faster than 300 ms.
+- Only the pitch class is checked, not the octave. Exception (v19): lesson 1 asks for middle C, so another C is not counted there (and is no mistake); after three of them the child is let on and the end card says only "C je najden". The octave comes from the global `micM` (null when only the note name is certain, then nothing is refused).
+- Lessons have a stable `id` (v19). Stars, `pk-last` and the listening log use it, never the position in `LES`. A new lesson needs its own `id` and a group `g`; old numeric stars are moved by `OLD`.
+- Jingle Bells (`JB`, right hand in C position, ids `jb1`, `jb`). The eighth notes of bar 6 are simplified to quarters, so no same-note repeat is faster than 300 ms.
 - Silent Night phrases have an optional 5th field: the Slovenian lyric (Jakob Aljaž, public domain). First stanza filled in (source: svobodnaslovenija.com.ar).
 - Free play "Kaj slišiš?" (`free`), calibration (`calibrate`, runs once on the first tap of the home mic button), practice log (`pk-log`, last 60 days), rhythm hints (`pk-rhy`, never counted as mistakes), grace period after a hand move (2.5 s) and at the first note (1.5 s).
 - Parent panel: tap "za starše" in the footer (log, sensitivity, rhythm toggle, help for cable and Guided Access, diagnostics).
@@ -61,7 +64,24 @@ Live: https://lnovak23.github.io/tours-trip/klavircek/ (GitHub Pages of this rep
 - During a lesson the parent taps the "Slišim" circle to write `PARENT MARK n` at the moment a right note was not counted.
 - Read a log: find the PARENT MARK lines and the `sound ... NOT COUNTED` lines before them; the WAV can be played into the app with mic_test.py.
 
+## Teaching features (v20)
+
+- Help fades with success (`stageOf`, `hideLv`): `pk-good` counts 3-star finishes per lesson (under 2 stars takes one off). From 2: no frame, tint or letter above the key. From 4: also no letter, finger or note colour, only the note. Full help stays at the first note, at a hand move and after a mistake, and returns after 4 s (`armHelp`). Not in lesson 1. Switch in the parent panel (`pk-fade`).
+- Day's practice (`day`, `pk-day`): warm-up (cde or pet), known song with the fewest stars, next new lesson, something for fun. On the first days two new lessons and fun. After about 10 minutes only the fun step is left. "Next" on the end card follows the plan. `pk-when` keeps the date and stars of the last play per lesson.
+- Bridging lessons `most1` (before Silent Night part 1) and `most2` (before part 3); `ex:1` = exercise, not a song; `lv` overrides the help level of the group.
+- Staff: `page()` cuts a phrase into even pages of up to 7 notes; the page stands still and the ring moves.
+- Less text: after the first right note the feedback row shows only ✓ (the circle names the key), the tip of a line stands only at its first two notes. The finger to play is blue, red means wrong.
+- Voice button: the parent's recording (IndexedDB `klavircek`, store `v`, key `id-lang`, only on that iPad) at the start of a lesson, otherwise the iPad's voice. Hidden if there is neither. The microphone pauses meanwhile (`quietUntil`).
+- No key for 10 s: calm words; 20 s: "is the keyboard on?" or "one key at a time" when there was sound (`soundT`).
+- Echo game (`game`, `echo*`) and concert (`conc`, `conc*`) run with `free=true`; `tgtM()` tells the detection which key to expect. A concert never shows mistakes: `concNote` skips over notes the microphone missed, the end compares what was heard with the song (`alike`, 0.75) and gives a heart (`pk-heart`).
+- The language button is in the parent panel, with "Kako pomagam".
+- Tests: `tools/learn_test.py` (add a folder name to save screenshots), `tools/concert_mic_test.py`.
+
 ## Status
+
+- 25 Dec 2026, v20: the ten teaching proposals from the review (section above; Luka: "Implementiraj vse"). Headless Chromium only, not yet on the iPad. Open: Slovenian folk songs (melodies need a checked source).
+
+- 25 Dec 2026, v19: Luka had 50 agents review v18 and asked for every fix. Fixed: direction after a mistake uses the key really heard (`micM`, `octD`), not the nearest octave; a microphone ended by the iPad (`live`) is asked for again and the chip says "Ne slišim"; set-up uses the median room level and never goes below sensitivity 5 (v18 gave 1 for a loud, healthy keyboard; saved values up to 3 are put back to 5 once, `pk-sens19`); "first move your hand" only at a real move; hints per phrase (6th field of a phrase); the next-move mark no longer covers the letter; free play draws sharps and flats and marks no wrong key; start picture uses the lesson's hand; stars in proportion to the number of notes (`starsFor`, none for random keys); the end card timer is cancelled on leaving; log in local days, mistakes kept on restart and when the app is closed; 5 s undo for "Od začetka"; offline copy and local font. Tested in headless Chromium (touch, simulated microphone, real Casio C4 and C5 clips), not yet on the iPad.
 
 - 23 Dec 2026, v18: Luka: in use it was not clear when the hand has to move. Now the moment itself is loud (`moveDir`): the text block turns yellow with "Premakni roko desno!" (which way, then thumb key and note), a yellow shadow stays where the hand was, an arrow points the way and the hand shows the move three times (`mvAnim`; no motion with reduced motion). One note early the hint is yellow; on the staff a dotted line stands before every note with a move. All of it goes away with the right note. Headless Chromium only, not yet on the iPad.
 - v18 drawing cost: listening and drawing share one thread, so drawing must stay light. The hand is its own SVG layer (`#handv`, moved with a pixel transform) and labels/effects are in `#topv`, so moving the hand does not redraw the keyboard. Text sizes are measured once per lesson (`warm()`, cache `fitC`); per-note texts are set in `coach()`.
@@ -88,8 +108,8 @@ A Home Screen web app keeps the old version. To update: delete the icon, open th
 
 ## Conventions
 
-- Keep everything in `index.html`, no frameworks.
-- Before pushing: `node --check` on the extracted script, then `python3 tools/run_tests.py` must pass.
+- Keep everything in `index.html` (except `sw.js` and `fonts/`), no frameworks.
+- Before pushing: `node --check` on the extracted script, then the suites in `tools/` must pass.
 - The mic_test hook replaces the string `if(armed&&stable){armed=false;`: keep it intact.
 - In the cloud container pip's Playwright wants a newer browser than the preinstalled one: run with `CHROMIUM=/opt/pw-browsers/chromium`.
 - Commit messages in English; the user writes in Slovenian.
